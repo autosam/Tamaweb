@@ -2816,15 +2816,23 @@ const App = {
             triggerFeedback: App.gameplayControlsTriggerFeedback,
         };
     },
-    createProgressbar: function (percent) {
-        let progressbar = document
+    createProgressbar: function (percent, config = {}) {
+        const progressbar = document
             .querySelector(".cloneables .progressbar")
             .cloneNode(true);
 
-        let rod = progressbar.querySelector(".progressbar-rod"),
+        const rod = progressbar.querySelector(".progressbar-rod"),
             background = progressbar.querySelector(".progressbar-background");
 
-        let colors = {
+        if (config?.indicatorPercent) {
+            progressbar.setAttribute('indicator', '');
+            progressbar.style.setProperty(
+              '--indicator-percent',
+              `${config?.indicatorPercent}%`
+            );
+        }
+
+        const COLORS = {
             green: ["#04E762", "#93C48B"],
             red: ["#ED254E", "#ED254E"],
             yellow: ["#FDBA70", "#FF8300"],
@@ -2833,14 +2841,15 @@ const App = {
         function setPercent(percent) {
             rod.style.width = `${percent}%`;
 
-            let colorSet = colors.green;
-            if (percent < 30) colorSet = colors.red;
-            else if (percent < 60) colorSet = colors.yellow;
+            let colorSet = COLORS.green;
+            if (percent < 30) colorSet = COLORS.red;
+            else if (percent < 60) colorSet = COLORS.yellow;
 
             let rodColor = `linear-gradient(90deg, ${colorSet[0]}, ${colorSet[1]})`;
             rod.style.background = rodColor;
 
             background.style.background = `repeating-linear-gradient(90deg, ${colorSet[1]} 5px, ${colorSet[1]} 7px, transparent 6px, transparent 10px)`;
+            progressbar.style.setProperty('color', colorSet[1]);
         }
 
         setPercent(percent);

@@ -1062,6 +1062,19 @@ button {
     border-radius: 5px;
     overflow: hidden;
     flex-grow: 1;
+    position: relative;
+    outline: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+}
+.progressbar[indicator]:after {
+    background: #FFFFFF78;
+    width: 1px;
+    height: 50%;
+    content: "";
+    position: absolute;
+    bottom: 25%;
+    left: calc(var(--indicator-percent) - 1px);
+    outline: 1px solid;
+    border-radius: 12px;
 }
 
 .progressbar-background {

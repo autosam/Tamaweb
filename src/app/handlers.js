@@ -2141,6 +2141,10 @@ App.handlers = {
                 .join(" ");
         };
 
+        const skillProgressConfig = {
+            indicatorPercent: 30,
+        }
+
         const list = UI.genericListContainer();
         const content = UI.empty();
         content.innerHTML = `
@@ -2187,17 +2191,17 @@ App.handlers = {
                                 <div class="relative flex flex-dir-row align-center flex-gap-1">
                                     <div class="stats-label">Expression</div>
                                     <b class="outlined-icon flex flex-center" style="width: 18px;">${App.getIcon("special:expression", true)}</b>
-                                    ${App.createProgressbar((App.pet.stats.current_expression / 100) * 100).node.outerHTML}
+                                    ${App.createProgressbar((App.pet.stats.current_expression / 100) * 100, skillProgressConfig).node.outerHTML}
                                 </div>
                                 <div class="relative flex flex-dir-row align-center flex-gap-1">
                                     <div class="stats-label">Logic</div>
                                     <b class="outlined-icon flex flex-center" style="width: 18px;">${App.getIcon("special:logic", true)}</b>
-                                    ${App.createProgressbar((App.pet.stats.current_logic / 100) * 100).node.outerHTML}
+                                    ${App.createProgressbar((App.pet.stats.current_logic / 100) * 100, skillProgressConfig).node.outerHTML}
                                 </div>
                                 <div class="relative flex flex-dir-row align-center flex-gap-1">
                                     <div class="stats-label">Endurance</div>
                                     <b class="outlined-icon flex flex-center" style="width: 18px;">${App.getIcon("special:endurance", true)}</b>
-                                    ${App.createProgressbar((App.pet.stats.current_endurance / 100) * 100).node.outerHTML}
+                                    ${App.createProgressbar((App.pet.stats.current_endurance / 100) * 100, skillProgressConfig).node.outerHTML}
                                 </div>
                                 <div class="flex-between align-center">
                                     <b>CARE:</b> <div style="display: inline-flex; gap: 1px">${getCareRatingIcons()}</div>
@@ -2206,7 +2210,7 @@ App.handlers = {
                             <div class="inner-padding b-radius-10 uppercase list-text surface-stylized ${!App.settings.skillsAffectingEvolution ? "hidden" : ""}">
                                 <small>
                                     <i class="fa-solid fa-info-circle"></i>
-                                    High enough skills will override care ratings above 1 when evolving.
+                                    <u class="italic cursor-pointer" onclick="App.displayPopup('<small>when the skill\\'s progress bar turns <b>orange</b> or <b>green</b></small>')">High enough</u> skills will override care ratings <b>above 1</b> when evolving.
                                     <hr>
                                     <div>
                                         <span class="flex-between items-center no-width-children"> ${App.getIcon("special:endurance")}➜ ${getCareRatingIcons(1, undefined, 16)} </span>

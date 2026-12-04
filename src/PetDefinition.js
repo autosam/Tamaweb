@@ -644,7 +644,7 @@ class PetDefinition {
             expression: this.stats.current_expression,
         }
         const topSkill = Object.entries(skills).reduce((best, [key, value]) => {
-            if (value <= bounds) return best;
+            if (value < bounds) return best;
             return !best || value > best[1] ? [key, value] : best;
         }, null)?.[0];
 
