@@ -51,6 +51,7 @@ const App = {
         season: "auto",
         tapEffect: true,
         decorationOverlay: "leaves_01",
+        enableMods: true,
     },
     constants: {
         ONE_HOUR: 1000 * 60 * 60,
@@ -230,14 +231,14 @@ const App = {
         // shell background
         this.setShellBackground(loadedData?.shellBackground);
 
-        // mods
-        this.loadMods(loadedData.mods);
-
         // handle settings
         if (loadedData.settings) {
             Object.assign(this.settings, loadedData.settings);
         }
         this.applySettings();
+
+        // mods
+        this.loadMods(loadedData.mods);
 
         // furniture
         if (loadedData.furniture) this.ownedFurniture = loadedData.furniture;
@@ -1060,6 +1061,8 @@ const App = {
     loadMods: function (mods) {
         if (typeof mods !== "object" || !mods || !mods.length) return;
         App.mods = mods;
+
+        if(App.settings && !App.settings.enableMods) return;
 
         const handleAddedResource = (modId, resource) => {
             switch (resource.type) {

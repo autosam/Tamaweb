@@ -814,9 +814,11 @@ App.handlers = {
                             );
                         };
 
-                        App.mods.forEach((mod) => {
-                            mod.added_resources?.forEach(addResourceChar);
-                        });
+                        if(App.settings.enableMods) {
+                            App.mods.forEach((mod) => {
+                                mod.added_resources?.forEach(addResourceChar);
+                            });
+                        }
 
                         App.temp.convertedModAddedResources?.forEach(
                             addResourceChar,
@@ -992,6 +994,13 @@ App.handlers = {
         const ignoreFirstDivider = !(
             App.deferredInstallPrompt || !App.isOnItch
         );
+
+        const getStateIcon = (state) => {
+            const className = state
+                ? "option on"
+                : "option off";
+            return `<div class="${className}"></div>`;
+        };
 
         const settings = App.displayList(
             [
@@ -1199,7 +1208,7 @@ App.handlers = {
                 {
                     // _ignore: !App.isTester(),
                     _ignore: App.isOnItch,
-                    name: `mods`,
+                    name: `mods ${App.getBadge()}`,
                     onclick: () => {
                         const display = App.displayList([
                             {
@@ -1222,13 +1231,33 @@ App.handlers = {
                                 },
                             },
                             {
+                                _mount: (e) =>
+                                    (e.innerHTML = `${getStateIcon(App.settings.enableMods)} Mods: <i>${App.settings.enableMods ? "active" : "deactive"}</i> ${App.getBadge()}`),
+                                    onclick: (e) => {
+                                        App.displayConfirm(
+                                            ...GenericUIDef.binaryConfirm({
+                                                text: `Do you want to ${App.settings.enableMods ? "deactivate" : "activate"} your mods?
+                                                ${App.settings.enableMods ? `<br> <small>${App.getIcon('info-circle', true)} You can re-activate them at any time.</small>` : ''}`,
+                                                onAccept: () => {
+                                                    App.settings.enableMods = !App.settings.enableMods;
+                                                    App.save();
+                                                    e._mount();
+                                                    App.displayPopup('Refreshing...', App.INF);
+                                                    setTimeout(() => location.reload(), App.constants.ONE_SECOND);
+                                                },
+                                            }),
+                                        );
+                                        return true;
+                                    }
+                            },
+                            {
                                 name: '<label class="custom-file-upload"><input id="mod-file" type="file"></input>+ Add mod</label>',
                                 onclick: (btn) => {
                                     return true;
                                 },
                             },
                             {
-                                name: `active mods (${App.mods.length})`,
+                                name: `installed mods ${App.getBadge(App.mods.length, 'gray')}`,
                                 onclick: () => {
                                     // App.displayPopup(JSON.stringify(App.mods, null, 2), 5000);
                                     if (!App.mods.length)
@@ -1369,13 +1398,6 @@ App.handlers = {
                 {
                     name: `gameplay settings`,
                     onclick: () => {
-                        const getStateIcon = (state) => {
-                            const className = state
-                                ? "option on"
-                                : "option off";
-                            return `<div class="${className}"></div>`;
-                        };
-
                         return App.displayList([
                             {
                                 name: `Sleeping Hours`,
@@ -1487,7 +1509,7 @@ App.handlers = {
                             },
                             {
                                 _mount: (e) =>
-                                    (e.innerHTML = `${getStateIcon(App.settings.season)} Season: <i>${App.settings.season}</i>`),
+                                    (e.innerHTML = `Season: <i>${App.settings.season}</i>`),
                                 onclick: (e) => {
                                     const possibleOptions = [
                                         "auto",
