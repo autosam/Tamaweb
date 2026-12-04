@@ -97,9 +97,9 @@ class Activities {
             // time until catch window appears
             nextCatchWindowTime =
                 App.time +
-                random(App.constants.ONE_SECOND * 2, App.constants.ONE_SECOND * 16);
-            catchWindowDuration = random(750, 3000); // time to react
-            fishHealth = random(8, 15); // taps needed
+                random(App.constants.ONE_SECOND * 3, App.constants.ONE_SECOND * 40);
+            catchWindowDuration = random(1000, 3000); // time to react
+            fishHealth = random(6, 13); // taps needed
             currentFishDef = randomFromArray(OBTAINABLE_FISH_POOL);  // change fish type
         }
 
@@ -408,6 +408,24 @@ class Activities {
                     });
                     App.vibrate(10);
                 }
+            }
+        })
+
+        // tap reminder
+        const tapReminderObject = new Object2d({
+            parent,
+            img: 'resources/img/ui/tap_01.png',
+            opacity: 0,
+            composite: 'multiply',
+            bobFloat: 0,
+            z: 9999,
+            onDraw: (me) => {
+                me.opacity = lerp(me.opacity, isDuringCatchingWindow() ? 0.5 : 0, 0.01 * App.deltaTime);
+                if(me.opacity <= 0) return;
+                me.bobFloat = (me.bobFloat + 0.01 * App.deltaTime) % Math.PI;
+                me.additionalY = Math.sin(me.bobFloat) * 6;
+                me.x = '50%';
+                me.y = '50%';
             }
         })
 
