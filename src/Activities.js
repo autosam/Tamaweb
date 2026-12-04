@@ -1,4 +1,55 @@
 class Activities {
+    static async goToAquarium(){
+        App.closeAllDisplays();
+        App.setScene(App.scene.aquarium);
+
+        const availableFish = shuffleArray(Object.keys(App.pet.inventory.fish));
+
+        const handleFishSpawn = () => {
+            if(!availableFish.length) return;
+
+            for(let i = 0; i < 6; i++){
+                const fishName = availableFish[i];
+                new Fish({
+                    sprite: App.definitions.fish[fishName].sprite,
+                    z: App.constants.ACTIVE_PET_Z - 2,
+                    y: 5 + (i * 8),
+                    x: random(20, App.drawer.bounds.width - 20),
+                    parent: App.currentSceneObject,
+                })
+            }
+        }
+
+        handleFishSpawn();
+
+        App.toggleGameplayControls(false, () => {
+            App.displayList([
+                {
+                    name: `${App.getIcon('bag-shopping')} inventory`,
+                    onclick: () => {
+                        return App.displayList([
+                            {
+                                name: `
+                                <div class="ingredients__container" style="row-gap: 4px">
+                                    ${App.getFishInventoryUI()}
+                                </div>
+                                `,
+                                type: "text",
+                            },
+                        ])
+                    }
+                },
+                {
+                    name: `${App.getIcon('home')} leave`,
+                    class: 'back-btn',
+                    onclick: () => {
+                        App.setScene(App.scene.home);
+                        App.toggleGameplayControls(true);
+                    }
+                }
+            ])
+        })
+    }
     static async goFishing(onEndCallback){
         const FISHING_SCENE = App.scene.fishing_deck;
         App.closeAllDisplays();

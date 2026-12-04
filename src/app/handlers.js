@@ -778,8 +778,14 @@ App.handlers = {
                     },
                 },
                 {
+                    name: `aquarium ${App.getBadge()}`,
+                    onclick: () => {
+                        Activities.goToAquarium();
+                    },
+                },
+                {
                     _ignore: !App.mods.length && !App.petDefinition.spriteSkin,
-                    name: `change character ${App.getBadge("Modded")}`,
+                    name: `change character ${App.getBadge("Modded", 'gray')}`,
                     onclick: () => {
                         /* if(App.settings.automaticAging){
                             return App.displayPopup('Turn <b>Auto aging <span style="color: red;">off</span></b> in the gameplay settings to be able to use this feature.');

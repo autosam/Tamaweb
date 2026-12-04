@@ -292,6 +292,7 @@ class Fish extends Object2d {
     }
     spawnBubble({ xOffset = 0, yOffset = 0 } = {}){
         return new Object2d({
+            parent: App.currentSceneObject,
             img: 'resources/img/misc/bubbles_01.png',
             spritesheet: {
                 cellSize: 6,
@@ -301,7 +302,8 @@ class Fish extends Object2d {
             },
             x: this.x + xOffset,
             y: this.y + yOffset,
-            z: App.constants.ACTIVE_PET_Z + 0.1,
+            // z: App.constants.ACTIVE_PET_Z + 0.1,
+            z: this.z + 0.1,
             additionalY: 6,
             // composite: 'overlay',
 
