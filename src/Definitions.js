@@ -3983,9 +3983,9 @@ App.definitions = (() => {
                     App.pet.stats.gold += amt || 50;
                 }
         }),
-            allObtainableFish: () => Object.keys(App.definitions.fish)
+            allObtainableFish: (forceCanSpawn) => Object.keys(App.definitions.fish)
                 .filter(key => App.definitions.fish[key]?.obtainable !== false)
-                .filter(key => App.definitions.fish[key]?.canSpawn?.())
+                .filter(key => forceCanSpawn ? true : App.definitions.fish[key]?.canSpawn?.())
                 .map(key => {
                     const def = App.definitions.fish[key];
                     return {

@@ -10,6 +10,7 @@ class Activities {
 
             for(let i = 0; i < 6; i++){
                 const fishName = availableFish[i];
+                if(!fishName) break;
                 new Fish({
                     sprite: App.definitions.fish[fishName].sprite,
                     z: App.constants.ACTIVE_PET_Z - 2,
@@ -74,6 +75,10 @@ class Activities {
         }, random(App.constants.ONE_SECOND * 15, App.constants.ONE_SECOND * 100))
 
         const OBTAINABLE_FISH_POOL = App.definitions.pools.allObtainableFish();
+        if(OBTAINABLE_FISH_POOL.length === 0) {
+            const forcedSpawnPool = App.definitions.pools.allObtainableFish(true);
+            OBTAINABLE_FISH_POOL.push(randomFromArray(forcedSpawnPool));
+        }
 
         // game state
         let nextCatchWindowTime = -1,
@@ -97,7 +102,7 @@ class Activities {
             // time until catch window appears
             nextCatchWindowTime =
                 App.time +
-                random(App.constants.ONE_SECOND * 3, App.constants.ONE_SECOND * 40);
+                random(App.constants.ONE_SECOND * 3, App.constants.ONE_SECOND * 37);
             catchWindowDuration = random(1000, 3000); // time to react
             fishHealth = random(6, 13); // taps needed
             currentFishDef = randomFromArray(OBTAINABLE_FISH_POOL);  // change fish type

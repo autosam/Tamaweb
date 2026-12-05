@@ -3065,9 +3065,7 @@ App.handlers = {
                                                                                                             stirringSpeed: 0.0095,
                                                                                                             ingredientObjects:
                                                                                                                 food.ingredients.map(
-                                                                                                                    (
-                                                                                                                        entry,
-                                                                                                                    ) =>
+                                                                                                                    entry =>
                                                                                                                         App.getRecipeIngredientObject2d(
                                                                                                                             entry,
                                                                                                                         ),

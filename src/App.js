@@ -3849,8 +3849,11 @@ const App = {
             const { type, name } = App.parseRecipeIngredient(entry);
             switch (type) {
                 case "plant":
-                    if ((App.pet.inventory.harvests[name] || 0) >= amount)
-                        App.pet.inventory.harvests[name] -= amount;
+                    App.addNumToObject(
+                        App.pet.inventory.harvests,
+                        name,
+                        -amount,
+                    );
                     break;
                 case "ingredient":
                     App.addNumToObject(
