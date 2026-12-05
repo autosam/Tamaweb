@@ -3639,6 +3639,7 @@ const App = {
         ];
     },
     isWithinHour: function (current, start, end) {
+        if(current === null) current = new Date().getHours();
         start = App.clampWithin24HourFormat(start);
         end = App.clampWithin24HourFormat(end);
         current = App.clampWithin24HourFormat(current);

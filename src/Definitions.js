@@ -1553,58 +1553,72 @@ App.definitions = (() => {
             "melrosian": {
                 sprite: 2,
                 price: 2,
+                canSpawn: () => App.isWithinHour(null, 0, 15)
             },
             "flatgill": {
                 sprite: 3,
                 price: 5,
+                canSpawn: () => App.isWithinHour(null, 0, 15)
             },
             "orange carp": {
                 sprite: 4,
                 price: 2,
+                canSpawn: () => App.isWithinHour(null, 0, 15)
             },
             "sweet percula": {
                 sprite: 5,
                 price: 10,
+                canSpawn: () => App.isWithinHour(null, 0, 15)
             },
             "antenna fish": {
                 sprite: 6,
                 price: 3,
+                canSpawn: () => App.isWithinHour(null, 0, 15)
             },
             "square fish": {
                 sprite: 7,
                 price: 8,
+                canSpawn: () => App.isWithinHour(null, 0, 15)
             },
             "punkfish": {
                 sprite: 8,
                 price: 5,
+                canSpawn: () => App.isWithinHour(null, 15, 24)
             },
             "spotted gill": {
                 sprite: 9,
                 price: 5,
+                canSpawn: () => App.isWithinHour(null, 15, 24)
             },
             "golden fish": {
                 sprite: 10,
                 price: 4,
+                canSpawn: () => App.isWithinHour(null, 15, 24)
             },
             "polfish": {
                 sprite: 11,
                 price: 6,
+                canSpawn: () => App.isWithinHour(null, 15, 24)
             },
             "eggfish": {
                 sprite: 12,
                 price: 3,
+                canSpawn: () => App.isWithinHour(null, 15, 24)
             },
             "toad fish": {
                 sprite: 13,
                 price: 3,
+                canSpawn: () => App.isWithinHour(null, 15, 24)
             },
             "bunny fish": {
                 sprite: 14,
                 price: 10,
+                canSpawn: () => App.isWithinHour(null, 15, 24)
             },
             "angry bunny fish": {
                 sprite: 15,
                 price: 12,
+                canSpawn: () => App.isWithinHour(null, 1, 7)
             },
         },
 
@@ -3971,6 +3985,7 @@ App.definitions = (() => {
         }),
             allObtainableFish: () => Object.keys(App.definitions.fish)
                 .filter(key => App.definitions.fish[key]?.obtainable !== false)
+                .filter(key => App.definitions.fish[key]?.canSpawn?.())
                 .map(key => {
                     const def = App.definitions.fish[key];
                     return {
