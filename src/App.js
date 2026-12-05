@@ -2030,7 +2030,7 @@ const App = {
                     type: 'text',
                 }, */
                         {
-                            link: App.routes.BLOG,
+                            link: `${App.routes.BLOG}/latest`,
                             name: "see whats new",
                             class: "solid primary",
                             onclick: () => {
