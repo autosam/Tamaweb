@@ -71,7 +71,7 @@ class Activities {
                 src: 'resources/sounds/fishing_bm_01.mp3',
                 volume: 0.4,
             })
-        }, random(App.constants.ONE_SECOND * 10, App.constants.ONE_SECOND * 60))
+        }, random(App.constants.ONE_SECOND * 15, App.constants.ONE_SECOND * 100))
 
         const OBTAINABLE_FISH_POOL = App.definitions.pools.allObtainableFish();
 
