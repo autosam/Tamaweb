@@ -3,7 +3,11 @@ class Activities {
         App.closeAllDisplays();
         App.setScene(App.scene.aquarium);
 
-        const availableFish = shuffleArray(Object.keys(App.pet.inventory.fish));
+        const availableFish = shuffleArray(
+            Object.keys(App.pet.inventory.fish).filter(
+                (key) => App.pet.inventory.fish[key] > 0,
+            ),
+        );
 
         const handleFishSpawn = () => {
             if(!availableFish.length) return;
