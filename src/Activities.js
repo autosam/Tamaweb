@@ -158,6 +158,7 @@ class Activities {
                 );
                 const isNewFish = App.handlers.add_fish_to_collection(currentFishDef.name);
                 Missions.done(Missions.TYPES.catch_fish);
+                App.petDefinition.checkWant(true, App.constants.WANT_TYPES.fishing);
                 App.save();
                 const { state, onclick, triggerFeedback } = App.getGameplayControlsState();
                 App.toggleGameplayControls(false);

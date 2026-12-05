@@ -735,6 +735,7 @@ class PetDefinition {
             'playdate',
             'item',
             'minigame',
+            'fishing',
             // 'park',
             // 'redecor',
             // 'accessory',
@@ -800,6 +801,17 @@ class PetDefinition {
                 current_want.type = App.constants.WANT_TYPES.minigame;
                 current_want.item = true;
                 break;
+            case "fishing": // item is not used
+                if (
+                    App.definitions?.outside_activities
+                        .find((a) => a.name === "Fishing Pond")
+                        ?.isDisabled?.()
+                ) {
+                    return this.refreshWant(++currentTry);
+                }
+                current_want.type = App.constants.WANT_TYPES.fishing;
+                current_want.item = true;
+                break;
         }
 
         current_want.appearTime = App.fullTime;
@@ -839,6 +851,8 @@ class PetDefinition {
                 return this.friends?.at(this.stats.current_want.item)?.name || "Friend";
             case App.constants.WANT_TYPES.minigame:
                 return "Game Center";
+            case App.constants.WANT_TYPES.fishing:
+                return "Fishing";
         }
         return "Unknown";
     }

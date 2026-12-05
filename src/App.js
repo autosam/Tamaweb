@@ -138,6 +138,7 @@ const App = {
             playdate: "playdate",
             item: "item",
             minigame: "minigame",
+            fishing: "fishing",
             fulfilled: "fulfilled",
         },
         CHAR_UNLOCK_PREFIX: "ch_unl",

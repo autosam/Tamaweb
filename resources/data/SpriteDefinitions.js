@@ -323,6 +323,7 @@ const SPRITES = [
 "misc/thought_bubble_type_food.png",
 "misc/thought_bubble_type_item.png",
 "misc/thought_bubble_type_playdate.png",
+"misc/thought_fishing.png",
 "misc/thought_dislike.png",
 "misc/thought_exclaim.png",
 "misc/thought_favorite.png",
