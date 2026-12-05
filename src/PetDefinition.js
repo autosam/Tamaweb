@@ -750,6 +750,7 @@ class PetDefinition {
         }
         if(App.petDefinition.hasTrait('introvert')){
             possibleCategories.splice(possibleCategories.indexOf('playdate'), 1);
+            possibleCategories.push('mailing');
         }
         if(App.petDefinition.hasTrait('treasurer')){
             possibleCategories.push('item', 'item', 'item');
