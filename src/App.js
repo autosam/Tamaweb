@@ -1730,9 +1730,10 @@ const App = {
                     return showAlreadyUsed();
                 break;
             // update specific
-            case "FRUITCOL":
-            case "QUICHE":
-            case "HAGGLER":
+            case "BUNNYFISH":
+            case "AQUA":
+            case "FLOUR":
+            case "HAPPYXMAS26":
                 if (
                     !addEvent(codeEventId, () => {
                         const goldAmount = 150,
@@ -1994,7 +1995,7 @@ const App = {
 
         if (
             addEvent(
-                `update_30_notice`,
+                `update_31_notice`,
                 () => {
                     App.displayList([
                         {
@@ -2010,9 +2011,9 @@ const App = {
                         <div>
                             Check out the new:
                             <ul style="margin: 6px 0px 6px -22px;" class="bold">
-                                <li>Fruit Collector Mini-game</li>
-                                <li>5 New Personality Traits</li>
-                                <li>New Food and Snack</li>
+                                <li>Fishing mechanic</li>
+                                <li>Aquarium</li>
+                                <li>Cooking overhaul</li>
                                 <li>Improvements and bugfixes</li>
                             </ul>
                             and more!
