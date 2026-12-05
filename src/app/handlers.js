@@ -4610,6 +4610,7 @@ App.handlers = {
                 {
                     name: `Trick or Treat ${App.getBadge(CURRENCY_ICON, "transparent")}`,
                     onclick: () => {
+                        App.closeAllDisplays();
                         return App.displayPopup(
                             `Double jump to get all <br> ${CURRENCY_ICON} <br> while avoiding <br> <img src="resources/img/misc/bat_01.png"></img>`,
                             false,
