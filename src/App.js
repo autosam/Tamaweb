@@ -51,6 +51,7 @@ const App = {
         season: "auto",
         tapEffect: true,
         decorationOverlay: "leaves_01",
+        enableMods: true,
     },
     constants: {
         ONE_HOUR: 1000 * 60 * 60,
@@ -84,6 +85,20 @@ const App = {
             cellSize: 24,
             rows: 33,
             columns: 33,
+        },
+        FISH_SPRITESHEET: "resources/img/misc/fish_sheet_01.png",
+        FISH_SPRITESHEET_DIMENSIONS: {
+            cellNumber: 1,
+            cellSize: 16,
+            rows: 12,
+            columns: 12,
+        },
+        INGREDIENT_SPRITESHEET: "resources/img/item/ingredients.png",
+        INGREDIENT_SPRITESHEET_DIMENSIONS: {
+            cellNumber: 1,
+            cellSize: 24,
+            rows: 10,
+            columns: 10,
         },
         MAX_ANIMALS: 16,
         MAX_PLANTS: 8,
@@ -123,9 +138,12 @@ const App = {
             playdate: "playdate",
             item: "item",
             minigame: "minigame",
+            fishing: "fishing",
+            mailing: "mailing",
             fulfilled: "fulfilled",
         },
         CHAR_UNLOCK_PREFIX: "ch_unl",
+        FISH_UNLOCK_PREFIX: "fish_unl",
         FEEDING_PICKINESS: {
             refeedingTolerance: 10,
             bufferSize: 16,
@@ -215,14 +233,14 @@ const App = {
         // shell background
         this.setShellBackground(loadedData?.shellBackground);
 
-        // mods
-        this.loadMods(loadedData.mods);
-
         // handle settings
         if (loadedData.settings) {
             Object.assign(this.settings, loadedData.settings);
         }
         this.applySettings();
+
+        // mods
+        this.loadMods(loadedData.mods);
 
         // furniture
         if (loadedData.furniture) this.ownedFurniture = loadedData.furniture;
@@ -1046,6 +1064,8 @@ const App = {
         if (typeof mods !== "object" || !mods || !mods.length) return;
         App.mods = mods;
 
+        if(App.settings && !App.settings.enableMods) return;
+
         const handleAddedResource = (modId, resource) => {
             switch (resource.type) {
                 case "char":
@@ -1200,18 +1220,21 @@ const App = {
             !App.getRecord("thereminder")
         ) {
             App.setRecord("thereminder", Date.now());
-            const toLetters = (text) => text
-            .split("")
-            .map(letter =>
-                `<span
+            const toLetters = (text) =>
+                text
+                    .split("")
+                    .map(
+                        (letter) =>
+                            `<span
                     class="random-letter-bounce"
                     style="
                         animation-delay: -${Math.random() * 1250}ms;
                         --direction: ${100 * randomFromArray([-1, 1])};
                         opacity: 1 !important;
                     "
-                >${letter}</span>`)
-            .join("");
+                >${letter}</span>`,
+                    )
+                    .join("");
             App.handlers.show_letter({
                 headline: `${toLetters("Beware. Visitor. and one who remains.")}`,
                 text: `<div>${toLetters("w░43337")}.<br>${toLetters("s░666666666664")}</div>`,
@@ -1707,9 +1730,10 @@ const App = {
                     return showAlreadyUsed();
                 break;
             // update specific
-            case "FRUITCOL":
-            case "QUICHE":
-            case "HAGGLER":
+            case "BUNNYFISH":
+            case "AQUA":
+            case "FLOUR":
+            case "HAPPYXMAS26":
                 if (
                     !addEvent(codeEventId, () => {
                         const goldAmount = 150,
@@ -1971,7 +1995,7 @@ const App = {
 
         if (
             addEvent(
-                `update_30_notice`,
+                `update_31_notice`,
                 () => {
                     App.displayList([
                         {
@@ -1987,9 +2011,9 @@ const App = {
                         <div>
                             Check out the new:
                             <ul style="margin: 6px 0px 6px -22px;" class="bold">
-                                <li>Fruit Collector Mini-game</li>
-                                <li>5 New Personality Traits</li>
-                                <li>New Food and Snack</li>
+                                <li>Fishing mechanic</li>
+                                <li>Aquarium</li>
+                                <li>Cooking overhaul</li>
                                 <li>Improvements and bugfixes</li>
                             </ul>
                             and more!
@@ -2006,7 +2030,7 @@ const App = {
                     type: 'text',
                 }, */
                         {
-                            link: App.routes.BLOG,
+                            link: `${App.routes.BLOG}/latest`,
                             name: "see whats new",
                             class: "solid primary",
                             onclick: () => {
@@ -2798,15 +2822,23 @@ const App = {
             triggerFeedback: App.gameplayControlsTriggerFeedback,
         };
     },
-    createProgressbar: function (percent) {
-        let progressbar = document
+    createProgressbar: function (percent, config = {}) {
+        const progressbar = document
             .querySelector(".cloneables .progressbar")
             .cloneNode(true);
 
-        let rod = progressbar.querySelector(".progressbar-rod"),
+        const rod = progressbar.querySelector(".progressbar-rod"),
             background = progressbar.querySelector(".progressbar-background");
 
-        let colors = {
+        if (config?.indicatorPercent) {
+            progressbar.setAttribute('indicator', '');
+            progressbar.style.setProperty(
+              '--indicator-percent',
+              `${config?.indicatorPercent}%`
+            );
+        }
+
+        const COLORS = {
             green: ["#04E762", "#93C48B"],
             red: ["#ED254E", "#ED254E"],
             yellow: ["#FDBA70", "#FF8300"],
@@ -2815,14 +2847,15 @@ const App = {
         function setPercent(percent) {
             rod.style.width = `${percent}%`;
 
-            let colorSet = colors.green;
-            if (percent < 30) colorSet = colors.red;
-            else if (percent < 60) colorSet = colors.yellow;
+            let colorSet = COLORS.green;
+            if (percent < 30) colorSet = COLORS.red;
+            else if (percent < 60) colorSet = COLORS.yellow;
 
             let rodColor = `linear-gradient(90deg, ${colorSet[0]}, ${colorSet[1]})`;
             rod.style.background = rodColor;
 
             background.style.background = `repeating-linear-gradient(90deg, ${colorSet[1]} 5px, ${colorSet[1]} 7px, transparent 6px, transparent 10px)`;
+            progressbar.style.setProperty('color', colorSet[1]);
         }
 
         setPercent(percent);
@@ -3608,6 +3641,7 @@ const App = {
         ];
     },
     isWithinHour: function (current, start, end) {
+        if(current === null) current = new Date().getHours();
         start = App.clampWithin24HourFormat(start);
         end = App.clampWithin24HourFormat(end);
         current = App.clampWithin24HourFormat(current);
@@ -3662,6 +3696,31 @@ const App = {
             height="${ITEM_SPRITESHEET_DIMENSIONS.cellSize}"
             index="${index - 1}"
             src="${ITEM_SPRITESHEET}"></c-sprite>`;
+    },
+    getFishCSprite: function (index, className = "", fishName = "") {
+        const title = fishName ? `title="${fishName.toUpperCase()}"` : "";
+        return App.getGenericCSprite(
+            index,
+            App.constants.FISH_SPRITESHEET,
+            App.constants.FISH_SPRITESHEET_DIMENSIONS,
+            className,
+            title,
+        );
+    },
+    getIngredientCSprite: function (nameOrSprite, className = "") {
+        const name = typeof nameOrSprite === "string" ? nameOrSprite : null;
+        const sprite = name
+            ? App.definitions.ingredients[name]?.sprite
+            : nameOrSprite;
+        if (!sprite) return "";
+        const title = name ? `title="${name.toUpperCase()}"` : "";
+        return App.getGenericCSprite(
+            sprite,
+            App.constants.INGREDIENT_SPRITESHEET,
+            App.constants.INGREDIENT_SPRITESHEET_DIMENSIONS,
+            className,
+            title,
+        );
     },
     getAccessoryCSprite: function (name) {
         const current = App.definitions.accessories[name];
@@ -3727,6 +3786,136 @@ const App = {
             })
             .join(delimiter);
     },
+    parseRecipeIngredient: function (entry) {
+        const colonIndex = entry.indexOf(":");
+        return {
+            type: entry.slice(0, colonIndex),
+            name: entry.slice(colonIndex + 1),
+        };
+    },
+    getRecipeIngredientCount: function (entry) {
+        const { type, name } = App.parseRecipeIngredient(entry);
+        switch (type) {
+            case "plant":
+                return App.pet.inventory.harvests[name] || 0;
+            case "ingredient":
+                return App.pet.inventory.ingredients[name] || 0;
+            case "fish":
+                return App.pet.inventory.fish[name] || 0;
+            default:
+                return 0;
+        }
+    },
+    getRecipeIngredientIcon: function (entry, disabledClassName = "") {
+        const { type, name } = App.parseRecipeIngredient(entry);
+        const hasInInventory = App.getRecipeIngredientCount(entry) > 0;
+        const className = hasInInventory ? "enabled" : disabledClassName;
+        switch (type) {
+            case "plant":
+                return Plant.getCSprite(name, undefined, className);
+            case "ingredient":
+                return App.getIngredientCSprite(name, className);
+            case "fish":
+                return App.getFishCSprite(
+                    App.definitions.fish[name]?.sprite,
+                    className,
+                    name,
+                );
+            default:
+                return "";
+        }
+    },
+    getRecipeIcons: function (
+        recipe,
+        delimiter = " + ",
+        disabledClassName = "",
+    ) {
+        return recipe
+            .map((entry) =>
+                App.getRecipeIngredientIcon(entry, disabledClassName),
+            )
+            .join(delimiter);
+    },
+    getMinOwnedRecipeIngredients: function (recipe) {
+        let min = Infinity;
+        recipe.forEach((entry) => {
+            const count = App.getRecipeIngredientCount(entry);
+            if (count < min) min = count;
+        });
+        return min === Infinity ? 0 : min;
+    },
+    consumeRecipeIngredients: function (recipe, amount) {
+        recipe.forEach((entry) => {
+            const { type, name } = App.parseRecipeIngredient(entry);
+            switch (type) {
+                case "plant":
+                    App.addNumToObject(
+                        App.pet.inventory.harvests,
+                        name,
+                        -amount,
+                    );
+                    break;
+                case "ingredient":
+                    App.addNumToObject(
+                        App.pet.inventory.ingredients,
+                        name,
+                        -amount,
+                    );
+                    break;
+                case "fish":
+                    App.addNumToObject(App.pet.inventory.fish, name, -amount);
+                    break;
+            }
+        });
+    },
+    getRecipeIngredientObject2d: function (entry) {
+        const { type, name } = App.parseRecipeIngredient(entry);
+        switch (type) {
+            case "plant":
+                return new Object2d({
+                    img: App.constants.PLANT_SPRITESHEET,
+                    spritesheet: {
+                        ...App.constants.PLANT_SPRITESHEET_DIMENSIONS,
+                        cellNumber: App.definitions.plant[name].sprite + 2,
+                    },
+                });
+            case "ingredient":
+                return new Object2d({
+                    img: App.constants.INGREDIENT_SPRITESHEET,
+                    spritesheet: {
+                        ...App.constants.INGREDIENT_SPRITESHEET_DIMENSIONS,
+                        cellNumber: App.definitions.ingredients[name].sprite,
+                    },
+                });
+            case "fish":
+                return new Object2d({
+                    img: App.constants.FISH_SPRITESHEET,
+                    spritesheet: {
+                        ...App.constants.FISH_SPRITESHEET_DIMENSIONS,
+                        cellNumber: App.definitions.fish[name].sprite,
+                    },
+                });
+            default:
+                return null;
+        }
+    },
+    getIngredientInventoryUI: function ({ onlyOwned = true } = {}) {
+        const items = Object.keys(App.definitions.ingredients)
+            .filter((name) => !onlyOwned || App.pet.inventory.ingredients[name])
+            .map((name) => ({
+                name,
+                amount: App.pet.inventory.ingredients[name] || 0,
+            }));
+
+        if (!items.length) return "";
+
+        return items
+            .map(
+                (item) =>
+                    `<div onclick="App.displayPopup('${item.name} <div><b>x${item.amount}</b></div>')" class="flex align-center flex-gap-05">${App.getIngredientCSprite(item.name)} <span><small>x</small>${item.amount}</span></div>`,
+            )
+            .join("");
+    },
     getHarvestInventoryUI: function (filterFn = () => true) {
         const harvestsToShow = Object.keys(App.pet.inventory.harvests)
             .map((name) => ({
@@ -3749,6 +3938,28 @@ const App = {
             )
             .join("")}
         `;
+    },
+    getFishInventoryUI: function ({ onlyOwned = true } = {}) {
+        const fishToShow = Object.keys(App.definitions.fish)
+            .filter(
+                (fishName) => !onlyOwned || App.pet.inventory.fish[fishName],
+            )
+            .map((fishName) => ({
+                amount: App.pet.inventory.fish[fishName] || 0,
+                name: fishName,
+                def: App.definitions.fish[fishName],
+            }));
+
+        if (!fishToShow.length) {
+            return App.getEmptyStateUI("Empty inventory");
+        }
+
+        return fishToShow
+            .map(
+                (item) =>
+                    `<div onclick="App.displayPopup('${item.name} <div><b>x${item.amount}</b></div>')" class="flex align-center flex-gap-05">${App.getFishCSprite(item.def.sprite, "", item.name)} <span><small>x</small>${item.amount}</span></div>`,
+            )
+            .join("");
     },
     getEmptyStateUI: function (text, icon = "fa-ghost") {
         return `<small class="flex-center width-full flex-gap-05 opacity-half">
@@ -3936,7 +4147,7 @@ const App = {
         const cleanup = () => {
             if (stopped) return;
             stopped = true;
-            if(fadeOutEvent) App.unregisterOnDrawEvent(fadeOutEvent);
+            if (fadeOutEvent) App.unregisterOnDrawEvent(fadeOutEvent);
             audioElement.loop = false;
             audioElement.muted = true;
             audioElement.pause();

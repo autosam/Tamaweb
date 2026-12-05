@@ -376,7 +376,13 @@ class Pet extends Object2d {
         this.triggerScriptedState('jumping', 10000, false, true, handleOnEndFall, fallDriver)
     }
     handleWants(){
-        if(!this.isMainPet || App.haveAnyDisplays()) return;
+        if (
+            !this.isMainPet ||
+            App.haveAnyDisplays() ||
+            this.stats.is_at_parents ||
+            this.stats.is_at_vacation
+        )
+            return;
 
         const {current_want} = this.stats;
         if(current_want.pendingFulfilled){
@@ -1658,6 +1664,30 @@ class Pet extends Object2d {
                 new Object2d({
                     parent: bubble,
                     image: App.preloadedResources["resources/img/misc/minigames.png"],
+                    x: 10, y: 10, z: THOUGHT_ITEM_Z,
+                    onDraw: (me) => {
+                        me.opacity = bubble.opacity;
+                        me.x = bubble.x;
+                        me.y = bubble.y;
+                    }
+                })
+                break;
+            case App.constants.WANT_TYPES.fishing:
+                new Object2d({
+                    parent: bubble,
+                    image: App.preloadedResources["resources/img/misc/thought_fishing.png"],
+                    x: 10, y: 10, z: THOUGHT_ITEM_Z,
+                    onDraw: (me) => {
+                        me.opacity = bubble.opacity;
+                        me.x = bubble.x;
+                        me.y = bubble.y;
+                    }
+                })
+                break;
+            case App.constants.WANT_TYPES.mailing:
+                new Object2d({
+                    parent: bubble,
+                    image: App.preloadedResources["resources/img/misc/thought_mailing.png"],
                     x: 10, y: 10, z: THOUGHT_ITEM_Z,
                     onDraw: (me) => {
                         me.opacity = bubble.opacity;

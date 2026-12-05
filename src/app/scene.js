@@ -500,4 +500,52 @@ App.scene = {
     post_office: new Scene({
         image: "resources/img/background/house/post_office_01.png",
     }),
+    fishing_deck: new Scene({
+        image: 'resources/img/background/outside/fishing_deck_01.png',
+    }),
+    aquarium: new Scene({
+        image: 'resources/img/background/house/aquarium_01.png',
+        onLoad: function(){
+            this.overlay = new Object2d({
+                parent: App.currentSceneObject,
+                img: 'resources/img/background/house/aquarium_01_overlay.png',
+                x: 0, y: 0, z: App.constants.ACTIVE_PET_Z - 1,
+            })
+            pRandom.save();
+
+            const VINE_HALF_WIDTH = 6;
+            const spawnVines = (amount = 1, { ...rest } = {}) => {
+                const spacing = App.drawer.bounds.width / amount;
+                for(let i = 0; i < amount; i++){
+                    new Object2d({
+                        parent: App.currentSceneObject,
+                        img: 'resources/img/misc/underwater_vine_01.png',
+                        z: App.constants.ACTIVE_PET_Z - 1.5,
+                        y: pRandom.getIntBetween(0, 50),
+                        x: ((spacing * 0.5) + (i * spacing) - VINE_HALF_WIDTH) + pRandom.getIntBetween(-3, 3),
+                        ...rest,
+
+                        waveFloat: Math.random() + i,
+                        onDraw: (me) => {
+                            me.waveFloat = (me.waveFloat + 0.0025 * App.deltaTime) % Math.PI;
+                            me.rotation = Math.sin(me.waveFloat) * 3;
+                        }
+                    })
+                }
+            }
+
+            pRandom.seed = Number(App.userId) || 74747;
+            spawnVines(5);
+            spawnVines(6, {
+                composite: "color-burn",
+                additionalX: 4,
+                additionalY: 4,
+                opacity: 0.5,
+                z: App.constants.ACTIVE_PET_Z - 2.5
+            });
+
+            pRandom.load();
+        },
+        onUnload: function(){}
+    })
 };

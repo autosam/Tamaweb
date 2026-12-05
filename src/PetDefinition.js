@@ -349,7 +349,7 @@ class PetDefinition {
         },
         item: { 'rattle': 1 },
         accessory: {},
-        harvests: {}, seeds: {}, misc: {},
+        harvests: {}, seeds: {}, fish: {}, ingredients: {}, misc: {},
     }
     accessories = [];
     traits = [];
@@ -644,7 +644,7 @@ class PetDefinition {
             expression: this.stats.current_expression,
         }
         const topSkill = Object.entries(skills).reduce((best, [key, value]) => {
-            if (value <= bounds) return best;
+            if (value < bounds) return best;
             return !best || value > best[1] ? [key, value] : best;
         }, null)?.[0];
 
@@ -735,6 +735,8 @@ class PetDefinition {
             'playdate',
             'item',
             'minigame',
+            'fishing',
+            'mailing',
             // 'park',
             // 'redecor',
             // 'accessory',
@@ -748,6 +750,7 @@ class PetDefinition {
         }
         if(App.petDefinition.hasTrait('introvert')){
             possibleCategories.splice(possibleCategories.indexOf('playdate'), 1);
+            possibleCategories.push('mailing');
         }
         if(App.petDefinition.hasTrait('treasurer')){
             possibleCategories.push('item', 'item', 'item');
@@ -800,6 +803,29 @@ class PetDefinition {
                 current_want.type = App.constants.WANT_TYPES.minigame;
                 current_want.item = true;
                 break;
+            case "fishing": // item is not used
+                if (
+                    App.definitions?.outside_activities
+                        .find((a) => a.name === "Fishing Pond")
+                        ?.isDisabled?.()
+                ) {
+                    return this.refreshWant(++currentTry);
+                }
+                current_want.type = App.constants.WANT_TYPES.fishing;
+                current_want.item = true;
+                break;
+            case "mailing": // item is not used
+                if (
+                    !this.friends.length ||
+                    App.definitions?.outside_activities
+                        .find((a) => a.name === "Post Office")
+                        ?.isDisabled?.()
+                ) {
+                    return this.refreshWant(++currentTry);
+                }
+                current_want.type = App.constants.WANT_TYPES.mailing;
+                current_want.item = true;
+                break;
         }
 
         current_want.appearTime = App.fullTime;
@@ -839,6 +865,10 @@ class PetDefinition {
                 return this.friends?.at(this.stats.current_want.item)?.name || "Friend";
             case App.constants.WANT_TYPES.minigame:
                 return "Game Center";
+            case App.constants.WANT_TYPES.fishing:
+                return "Fishing";
+            case App.constants.WANT_TYPES.mailing:
+                return "Send letter at post office";
         }
         return "Unknown";
     }
@@ -870,7 +900,7 @@ class PetDefinition {
 
             for(let i = 0; i < 9999; i++){
                 const randomTrait = randomFromArray(traitKeys);
-                
+
                 const traitDefinition = App.definitions.traits[randomTrait];
                 if(traitDefinition.noRandomDevelopment) continue;
 
