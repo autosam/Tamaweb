@@ -813,6 +813,10 @@ class Activities {
                                             time: Date.now(),
                                             rating: letterRating
                                         }
+                                        App.petDefinition.checkWant(
+                                            true,
+                                            App.constants.WANT_TYPES.mailing,
+                                        );
                                         App.save();
                                     },
                                     onCancel: () => {

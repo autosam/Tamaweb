@@ -736,6 +736,7 @@ class PetDefinition {
             'item',
             'minigame',
             'fishing',
+            'mailing',
             // 'park',
             // 'redecor',
             // 'accessory',
@@ -812,6 +813,18 @@ class PetDefinition {
                 current_want.type = App.constants.WANT_TYPES.fishing;
                 current_want.item = true;
                 break;
+            case "mailing": // item is not used
+                if (
+                    !this.friends.length ||
+                    App.definitions?.outside_activities
+                        .find((a) => a.name === "Post Office")
+                        ?.isDisabled?.()
+                ) {
+                    return this.refreshWant(++currentTry);
+                }
+                current_want.type = App.constants.WANT_TYPES.mailing;
+                current_want.item = true;
+                break;
         }
 
         current_want.appearTime = App.fullTime;
@@ -853,6 +866,8 @@ class PetDefinition {
                 return "Game Center";
             case App.constants.WANT_TYPES.fishing:
                 return "Fishing";
+            case App.constants.WANT_TYPES.mailing:
+                return "Send letter at post office";
         }
         return "Unknown";
     }

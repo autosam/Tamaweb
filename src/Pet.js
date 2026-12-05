@@ -1684,6 +1684,18 @@ class Pet extends Object2d {
                     }
                 })
                 break;
+            case App.constants.WANT_TYPES.mailing:
+                new Object2d({
+                    parent: bubble,
+                    image: App.preloadedResources["resources/img/misc/thought_mailing.png"],
+                    x: 10, y: 10, z: THOUGHT_ITEM_Z,
+                    onDraw: (me) => {
+                        me.opacity = bubble.opacity;
+                        me.x = bubble.x;
+                        me.y = bubble.y;
+                    }
+                })
+                break;
             case App.constants.WANT_TYPES.fulfilled:
                 new Object2d({
                     parent: bubble,
