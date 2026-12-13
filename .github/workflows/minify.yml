@@ -1,17 +1,38 @@
 name: minify
-run-name: Minify JS/CSS/HTML [gh-pages branch]
+run-name: Minify JS/CSS/HTML [${{ github.ref_name }} -> ${{ github.ref_name == 'main' && 'gh-pages' || 'minified-develop' }}]
 
-on: 
+on:
   workflow_dispatch:
   push:
     branches:
-      - 'main'
+      - main
+      - develop
 
 jobs:
   checkout-minify-push:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+
+      - name: Resolve deploy env
+        id: deploy
+        run: |
+          case "${GITHUB_REF_NAME}" in
+            main)
+              echo "source=main" >> "$GITHUB_OUTPUT"
+              echo "dest=gh-pages" >> "$GITHUB_OUTPUT"
+              echo "commit_prefix=[Main]" >> "$GITHUB_OUTPUT"
+              ;;
+            develop)
+              echo "source=develop" >> "$GITHUB_OUTPUT"
+              echo "dest=minified-develop" >> "$GITHUB_OUTPUT"
+              echo "commit_prefix=[Develop]" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "Unsupported env: ${GITHUB_REF_NAME}" >&2
+              exit 1
+              ;;
+          esac
 
       - uses: actions/setup-node@v6
         with:
@@ -24,8 +45,14 @@ jobs:
       - run: csso ./styles.css -o ./styles.css
       - run: html-minifier-terser --collapse-boolean-attributes --collapse-whitespace --minify-css --minify-js --minify-urls --remove-attribute-quotes --remove-comments --remove-empty-attributes --remove-optional-tags --remove-redundant-attributes --remove-script-type-attributes --remove-style-link-type-attributes --remove-tag-whitespace --use-short-doctype -o index.html index.html
 
+      - name: Remove dev-only paths from deploy tree
+        run: |
+          rm -rf scripts
+          find . \( -path './.git' -o -path './.git/*' \) -prune -o -name '.*' -exec rm -rf {} +
+
       - run: |
           git config user.name autosam
           git config user.email autosam.sm@gmail.com
-          git commit -am 'Automated minify of ${{ github.sha }}'
-          git push --force -u origin main:gh-pages
+          git add -A
+          git commit -m '${{ steps.deploy.outputs.commit_prefix }} Automated minify of ${{ github.sha }}'
+          git push --force -u origin ${{ steps.deploy.outputs.source }}:${{ steps.deploy.outputs.dest }}
