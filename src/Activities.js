@@ -4296,6 +4296,7 @@ class Activities {
         Activities.task_foam(
             () => {
                 vacationFn();
+                App.save();
             },
         )
     }

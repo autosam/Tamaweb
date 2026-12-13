@@ -5672,7 +5672,6 @@ App.handlers = {
                                             );
                                             App.sendAnalytics("go_on_vacation");
                                             App.definitions.achievements.go_to_vacation_x_times.advance();
-                                            App.save();
                                         };
 
                                         if (!App.pay(price)) return;

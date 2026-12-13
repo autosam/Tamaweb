@@ -181,7 +181,7 @@ const Missions = {
                 }
             },
             {
-                name: 'Exclusive Potions',
+                name: 'Potions',
                 price: 100,
                 info: `
                     <div>
