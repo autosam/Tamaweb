@@ -7142,4 +7142,31 @@ App.handlers = {
             App.constants.ONE_SECOND * (random(9, 14) - 0.5),
         );
     },
+    handle_another_active_tab: function(){
+        const ELEMENT_ID = 'duplicate-tab-warning';
+
+        if(document.getElementById(ELEMENT_ID)) return;
+
+        App.save = () => {};
+        UI.create({
+            id: ELEMENT_ID,
+            className: 'loading-text',
+            parent: document.body,
+            children: [
+                {
+                    style: 'font-size: initial; margin-inline: 24px;',
+                    className: 'message-bubble',
+                    innerHTML: `
+                    <b>Tamaweb is already running in another tab.</b>
+                    <br><br>
+                    Reload this tab to play here, or switch to the other tab.
+                    <br><br>
+                    <a href="javascript:void(0)" onclick="window.location.reload()">${App.getIcon('refresh')}Reload</a>
+                    `,
+                }
+            ]
+        })
+
+        console.log('ANOTHER TAB!')
+    },
 };
