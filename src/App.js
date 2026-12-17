@@ -2743,6 +2743,7 @@ const App = {
                 App.pet.stats.is_egg ||
                 App.pet.stats.is_dead ||
                 App.pet.stats.is_at_parents ||
+                App.pet.stats.is_at_vacation ||
                 App.currentScene !== App.scene.home
             )
                 return;
