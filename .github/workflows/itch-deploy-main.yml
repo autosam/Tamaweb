@@ -1,32 +1,36 @@
 name: itch-deploy-main
 
 on:
-  workflow_dispatch: 
-  push:
-    branches:
-      - gh-pages
+  workflow_dispatch:
+  workflow_run:
+    workflows: [minify]
+    types: [completed]
+    branches: [main]
 
 jobs:
   deploy-to-itch:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          ref: gh-pages
 
       - name: Extract version from Version.js
         id: get_version
         run: |
           # Find the Version.js file
           VERSION_FILE=$(find . -name "Version.js" -type f | head -n 1)
-          
+
           if [ -z "$VERSION_FILE" ]; then
             exit 1
           fi
-          
+
           VERSION=$(grep -E "VERSION\s*=\s*['\"][0-9.]+['\"]" "$VERSION_FILE" | sed -E "s/.*['\"]([0-9.]+)['\"].*/\1/")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-          
+
           if [ -z "$VERSION" ]; then
             echo "Could not extract version"
             exit 1
@@ -42,7 +46,7 @@ jobs:
             -x "*blog/*" \
             -x "*creator/*" \
             -x "*growth-chart/*"
-  
+
       - name: Upload ZIP as downloadable artifact
         uses: actions/upload-artifact@v4
         with:
