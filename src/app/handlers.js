@@ -2884,13 +2884,18 @@ App.handlers = {
                                             onclick: () => {
                                                 return App.displayList([
                                                     {
-                                                        name: `
-                                                        <div class="ingredients__container" style="row-gap: 4px">
-                                                            ${App.getHarvestInventoryUI((item) => !item.def.inedible)}
-                                                            ${App.getIngredientInventoryUI()}
-                                                            ${App.getFishInventoryUI()}
-                                                        </div>
-                                                        `,
+                                                        name: (() => {
+                                                            const harvestUI = App.getHarvestInventoryUI(
+                                                                (item) => !item.def.inedible,
+                                                            );
+                                                            const ingredientUI = App.getIngredientInventoryUI();
+                                                            const fishUI = App.getFishInventoryUI();
+                                                            const inventoryUI = harvestUI + ingredientUI + fishUI;
+
+                                                            return inventoryUI
+                                                                ? `<div class="ingredients__container" style="row-gap: 4px">${inventoryUI}</div>`
+                                                                : App.getEmptyStateUI("Empty inventory");
+                                                        })(),
                                                         type: "text",
                                                     },
                                                 ])

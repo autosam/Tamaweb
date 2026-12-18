@@ -3927,18 +3927,14 @@ const App = {
             .filter((item) => item.amount)
             .filter(filterFn);
 
-        if (!harvestsToShow.length) {
-            return App.getEmptyStateUI("Empty inventory");
-        }
+        if (!harvestsToShow.length) return "";
 
-        return `
-        ${harvestsToShow
+        return harvestsToShow
             .map(
                 (item) =>
                     `<div onclick="App.displayPopup('${item.name} <div><b>x${item.amount}</b></div>')" class="flex align-center flex-gap-05">${Plant.getCSprite(item.name)} <span><small>x</small>${item.amount}</span></div>`,
             )
-            .join("")}
-        `;
+            .join("");
     },
     getFishInventoryUI: function ({ onlyOwned = true } = {}) {
         const fishToShow = Object.keys(App.definitions.fish)
@@ -3951,9 +3947,7 @@ const App = {
                 def: App.definitions.fish[fishName],
             }));
 
-        if (!fishToShow.length) {
-            return App.getEmptyStateUI("Empty inventory");
-        }
+        if (!fishToShow.length) return "";
 
         return fishToShow
             .map(
