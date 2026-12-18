@@ -6954,6 +6954,7 @@ App.handlers = {
         }
 
         if (!justOpened) App.handleShellButton(buttonNumber);
+        else App.temp.fbKeepIndex = false; // reset flag for main menu
 
         App.vibrate();
     },
