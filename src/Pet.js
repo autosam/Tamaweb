@@ -396,7 +396,8 @@ class Pet extends Object2d {
         }
     }
     handleDead(){
-        App.setScene(App.scene.graveyard);
+        if(App.currentScene !== App.scene.graveyard)
+            App.setScene(App.scene.graveyard);
 
         const me = this;
         this.x = -600;
@@ -1515,7 +1516,6 @@ class Pet extends Object2d {
         const { MAX_OFFLINE_PROGRESSION_SECS } = App.constants;
 
         const report = {};
-        // let offline = false;
 
         App.temp.sessionCareRatingReduceCooldownTicks = 0;
 
@@ -1526,7 +1526,7 @@ class Pet extends Object2d {
             // prevents dying
             // this.stats.current_hunger += 1;
 
-            let min = {m: i / 60, s: i, h: i / 60 / 60};
+            let min = {m: i / 60, s: i, h: i / 60 / 60, ms: i * 1000};
             if(this.stats.current_hunger <= 0 && !report.hunger) report.hunger = {...min, stat: this.stats.current_hunger};
             if(this.stats.current_sleep <= 2 && !report.sleep) report.sleep = {...min, stat: this.stats.current_sleep};
             if(this.stats.current_fun <= 0 && !report.fun) report.fun = {...min, stat: this.stats.current_fun};
@@ -1539,8 +1539,23 @@ class Pet extends Object2d {
         }
 
         console.log(`Time every stats hit ~0:`, report);
+        console.log(`
+            Life Stage: ${App.petDefinition.getLifeStageLabel()}
+            ${isOffline ? 'While offline' : 'While actively playing'}
+            -----
+            hunger: ${humanizeExactDuration(report.hunger?.ms)}
+            sleep: ${humanizeExactDuration(report.sleep?.ms)}
+            fun: ${humanizeExactDuration(report.fun?.ms)}
+            bladder: ${humanizeExactDuration(report.bladder?.ms)}
+            cleanliness: ${humanizeExactDuration(report.cleanliness?.ms)}
+            health: ${humanizeExactDuration(report.health?.ms)}
+            care: ${humanizeExactDuration(report.care?.ms)}
+        `)
+
         this.petDefinition.lifeStage = currentLifeStage;
         App.petDefinition.maxStats();
+
+        return report;
     }
     showCurrentWant(withName){
         if(this.stats.current_want.type){

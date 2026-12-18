@@ -4940,4 +4940,86 @@ class DebugHelper {
         }
         return () => parent.removeObject();
     }
+    static displayDepletionRateTable() {
+        document.getElementById("depletion-rate-table")?.remove();
+
+        const cellStyle = "border: 1px solid #ccc; padding: 4px 8px;";
+        const lifeStages = [
+            PetDefinition.LIFE_STAGE.baby,
+            PetDefinition.LIFE_STAGE.child,
+            PetDefinition.LIFE_STAGE.teen,
+            PetDefinition.LIFE_STAGE.adult,
+            PetDefinition.LIFE_STAGE.elder,
+        ];
+        const statKeys = [
+            "hunger",
+            // "sleep",
+            "fun",
+            "bladder",
+            "cleanliness",
+            "health",
+            "care",
+            // "discipline",
+        ];
+        const modes = [
+            { label: "Online", isOffline: false },
+            { label: "Offline", isOffline: true },
+        ];
+
+        const formatStat = (report, stat) =>
+            report[stat] ? humanizeExactDuration(report[stat].ms) : "—";
+
+        const rows = lifeStages.flatMap((lifeStage) =>
+            modes.map((mode) => {
+                const report = App.pet.getStatsDepletionRates(
+                    mode.isOffline,
+                    lifeStage,
+                );
+                return {
+                    lifeStage: PetDefinition.getLifeStageLabel(lifeStage),
+                    mode: mode.label,
+                    values: statKeys.map((stat) => formatStat(report, stat)),
+                };
+            }),
+        );
+
+        const cell = (componentType, innerHTML) => ({
+            componentType,
+            innerHTML,
+            style: cellStyle,
+        });
+
+        return UI.create({
+            id: "depletion-rate-table",
+            parent: document.body,
+            componentType: "table",
+            style: "position: fixed;top: 8px;left: 8px;z-index: 99999;background: white;color: black;border-collapse: collapse;font-size: 12px;user-select: text !important;font-family: sans-serif;word-spacing: normal;",
+            children: [
+                {
+                    componentType: "thead",
+                    children: [
+                        {
+                            componentType: "tr",
+                            children: [
+                                cell("th", "Life stage"),
+                                cell("th", "Mode"),
+                                ...statKeys.map((stat) => cell("th", stat)),
+                            ],
+                        },
+                    ],
+                },
+                {
+                    componentType: "tbody",
+                    children: rows.map((row) => ({
+                        componentType: "tr",
+                        children: [
+                            cell("td", row.lifeStage),
+                            cell("td", row.mode),
+                            ...row.values.map((value) => cell("td", value)),
+                        ],
+                    })),
+                },
+            ],
+        });
+    }
 }
