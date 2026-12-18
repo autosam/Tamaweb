@@ -842,7 +842,7 @@ class PetDefinition {
         current_want.appearTime = null;
         current_want.pendingFulfilled = fulfilled;
 
-        if(!noCareAdjustment) return;
+        if(noCareAdjustment) return;
 
         if(fulfilled){
             this.stats.current_fun += random(30, 50);

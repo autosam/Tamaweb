@@ -7172,7 +7172,5 @@ App.handlers = {
                 }
             ]
         })
-
-        console.log('ANOTHER TAB!')
     },
 };
