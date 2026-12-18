@@ -5,6 +5,14 @@
     --icon-font-family: 'Font Awesome 7 Free';
 }
 
+tr:nth-of-type(even) {
+  background-color: lightgray;
+}
+th {
+    background-color: black;
+    color: white;
+}
+
 .theme-default {
     /* vars */
     --container-background: linear-gradient(0deg, #ffddb8, #ffe5ca);
