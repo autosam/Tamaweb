@@ -778,7 +778,7 @@ App.handlers = {
                     },
                 },
                 {
-                    name: `aquarium ${App.getBadge()}`,
+                    name: `aquarium`,
                     onclick: () => {
                         Activities.goToAquarium();
                     },
@@ -1208,7 +1208,7 @@ App.handlers = {
                 {
                     // _ignore: !App.isTester(),
                     _ignore: App.isOnItch,
-                    name: `mods ${App.getBadge()}`,
+                    name: `mods`,
                     onclick: () => {
                         const display = App.displayList([
                             {
@@ -1232,7 +1232,7 @@ App.handlers = {
                             },
                             {
                                 _mount: (e) =>
-                                    (e.innerHTML = `${getStateIcon(App.settings.enableMods)} Mods: <i>${App.settings.enableMods ? "active" : "deactive"}</i> ${App.getBadge()}`),
+                                    (e.innerHTML = `${getStateIcon(App.settings.enableMods)} Mods: <i>${App.settings.enableMods ? "active" : "deactive"}</i>`),
                                     onclick: (e) => {
                                         App.displayConfirm(
                                             ...GenericUIDef.binaryConfirm({
@@ -2852,7 +2852,7 @@ App.handlers = {
                     _disable:
                         App.petDefinition.lifeStage <=
                         PetDefinition.LIFE_STAGE.baby,
-                    name: `cook ${App.getBadge()}`,
+                    name: `cook`,
                     onclick: () => {
                         return App.displayList([
                             {
@@ -2876,7 +2876,7 @@ App.handlers = {
                                 },
                             },
                             {
-                                name: `ingredients ${App.getBadge()}`,
+                                name: `ingredients`,
                                 onclick: () => {
                                     return App.displayList([
                                         {
@@ -3153,7 +3153,7 @@ App.handlers = {
                     },
                 },
                 {
-                    name: `collections ${App.getBadge()}`,
+                    name: `collections`,
                     onclick: () => {
                         App.handlers.open_collections();
                         return true;
@@ -6714,14 +6714,14 @@ App.handlers = {
                     },
                 },
                 {
-                    name: `<span class="ellipsis">buy ingredients</span> ${App.getBadge()}`,
+                    name: `<span class="ellipsis">buy ingredients</span>`,
                     onclick: () => {
                         App.handlers.open_ingredient_list({ buyMode: true });
                         return true;
                     },
                 },
                 {
-                    name: `sell ${App.getBadge()}`,
+                    name: `sell`,
                     onclick: () => {
                         App.handlers.open_sell_list();
                         return true;
@@ -6745,7 +6745,7 @@ App.handlers = {
                 },
             },
             {
-                name: `fish ${App.getBadge()}`,
+                name: `fish`,
                 onclick: () => {
                     App.handlers.open_fish_sell_list();
                     return true;
