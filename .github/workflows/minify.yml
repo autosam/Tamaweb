@@ -41,7 +41,9 @@ jobs:
       - run: npm install -g csso-cli
       - run: npm install -g html-minifier-terser
 
-      - run: for i in ./src/*.js ./resources/data/*.js; do terser "$i" --compress -o "$i"; done
+      - run: |
+          find ./src \( -path './src/libs' -o -path './src/libs/*' \) -prune -o -name '*.js' -exec terser {} --compress -o {} \;
+          find ./resources/data -name '*.js' -exec terser {} --compress -o {} \;
       - run: csso ./styles.css -o ./styles.css
       - run: html-minifier-terser --collapse-boolean-attributes --collapse-whitespace --minify-css --minify-js --minify-urls --remove-attribute-quotes --remove-comments --remove-empty-attributes --remove-optional-tags --remove-redundant-attributes --remove-script-type-attributes --remove-style-link-type-attributes --remove-tag-whitespace --use-short-doctype -o index.html index.html
 
