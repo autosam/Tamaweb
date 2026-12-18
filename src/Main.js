@@ -4,16 +4,17 @@ class SpriteElement extends HTMLElement {
         this.attachShadow({ mode: "open" });
         this.image = document.createElement("img");
         this.shadowRoot.appendChild(this.image);
-        this.image.style['-webkit-user-drag'] = 'none'
+        this.image.style["-webkit-user-drag"] = "none";
     }
     updateImage() {
         const src = this.getAttribute("src");
         const width = this.getAttribute("width");
         const height = this.getAttribute("height");
         const index = this.getAttribute("index");
-        const naturalWidth = this.getAttribute("naturalWidth") || this.image.naturalWidth || 64;
-        const posX = this.getAttribute('pos-x') || 0;
-        const posY = this.getAttribute('pos-y') || 0;
+        const naturalWidth =
+            this.getAttribute("naturalWidth") || this.image.naturalWidth || 64;
+        const posX = this.getAttribute("pos-x") || 0;
+        const posY = this.getAttribute("pos-y") || 0;
         this.image.src = App.checkResourceOverride(src);
         this.image.width = width;
         this.image.height = height;
@@ -21,10 +22,11 @@ class SpriteElement extends HTMLElement {
         const y = Math.floor(index / (naturalWidth / width)) * height;
         this.image.style.objectFit = "none";
         this.image.style.objectPosition = `-${x + posX}px -${y + posY}px`;
-        this.image.style.imageRendering = 'pixelated';
+        this.image.style.imageRendering = "pixelated";
         this.image.onerror = () => {
-            this.image.src = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAYdEVYdFNvZnR3YXJlAFBhaW50Lk5FVCA1LjEuNBLfpoMAAAC2ZVhJZklJKgAIAAAABQAaAQUAAQAAAEoAAAAbAQUAAQAAAFIAAAAoAQMAAQAAAAIAAAAxAQIAEAAAAFoAAABphwQAAQAAAGoAAAAAAAAAYAAAAAEAAABgAAAAAQAAAFBhaW50Lk5FVCA1LjEuNAADAACQBwAEAAAAMDIzMAGgAwABAAAAAQAAAAWgBAABAAAAlAAAAAAAAAACAAEAAgAEAAAAUjk4AAIABwAEAAAAMDEwMAAAAADX5rshveZftAAAADNJREFUOE9jZGBg+M+ABxzHL83AhC5AKhg1YDAYwHic4T/eiLZkYEQXQgEUu2DUgMFgAABKkwXjX3A3rgAAAABJRU5ErkJggg==';
-        }
+            this.image.src =
+                "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAYdEVYdFNvZnR3YXJlAFBhaW50Lk5FVCA1LjEuNBLfpoMAAAC2ZVhJZklJKgAIAAAABQAaAQUAAQAAAEoAAAAbAQUAAQAAAFIAAAAoAQMAAQAAAAIAAAAxAQIAEAAAAFoAAABphwQAAQAAAGoAAAAAAAAAYAAAAAEAAABgAAAAAQAAAFBhaW50Lk5FVCA1LjEuNAADAACQBwAEAAAAMDIzMAGgAwABAAAAAQAAAAWgBAABAAAAlAAAAAAAAAACAAEAAgAEAAAAUjk4AAIABwAEAAAAMDEwMAAAAADX5rshveZftAAAADNJREFUOE9jZGBg+M+ABxzHL83AhC5AKhg1YDAYwHic4T/eiLZkYEQXQgEUu2DUgMFgAABKkwXjX3A3rgAAAABJRU5ErkJggg==";
+        };
     }
     connectedCallback() {
         this.updateImage();
@@ -54,19 +56,19 @@ class AudioChannel {
     audioBufferCache = new Map();
     currentSource = null;
     isBusy = false;
-    constructor(props = {}){
+    constructor(props = {}) {
         const { preloadList } = props;
 
-        if(preloadList){
-            preloadList.forEach(path => this.load(path));
+        if (preloadList) {
+            preloadList.forEach((path) => this.load(path));
         }
-
     }
-    async load(path){
+    async load(path) {
         try {
             const response = await fetch(path);
             const arrayBuffer = await response.arrayBuffer();
-            const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+            const audioBuffer =
+                await this.audioContext.decodeAudioData(arrayBuffer);
             this.audioBufferCache.set(path, audioBuffer);
             return audioBuffer;
         } catch (e) {
@@ -76,7 +78,8 @@ class AudioChannel {
     async play(path, force) {
         if (this.isBusy && !force) return;
 
-        const buffer = this.audioBufferCache.get(path) ?? await this.load(path);
+        const buffer =
+            this.audioBufferCache.get(path) ?? (await this.load(path));
         if (!buffer) return;
 
         if (force && this.currentSource) {
@@ -101,62 +104,98 @@ class AudioChannel {
     }
 }
 
-function handleServiceWorker(){
-    const isOnItch = location.host.indexOf('itch') !== -1;
-    if(!navigator?.serviceWorker || isOnItch) return;
-    
-    let shownControllerChangeModal = false;
-    navigator?.serviceWorker?.register('service-worker.js').then((registration) => {
-        console.log('Service Worker Registered')
-    });
-    navigator?.serviceWorker?.addEventListener('controllerchange', () => {
-        if(!shownControllerChangeModal && !isOnItch && App.awayTime){
-            shownControllerChangeModal = true;
-            document.querySelector('#download-container').style.display = 'none';
-            document.querySelector('#download-complete-container').style.display = '';
-        }
-    })
+function handleServiceWorker() {
+    const isOnItch = location.host.indexOf("itch") !== -1;
+    if (!navigator?.serviceWorker || isOnItch) return;
 
-    const channel = new BroadcastChannel('sw-messages');
-    channel.addEventListener('message', event => {
-        switch(event.data.type){
+    let shownControllerChangeModal = false;
+    navigator?.serviceWorker
+        ?.register("service-worker.js")
+        .then((registration) => {
+            console.log("Service Worker Registered");
+        });
+    navigator?.serviceWorker?.addEventListener("controllerchange", () => {
+        if (!shownControllerChangeModal && !isOnItch && App.awayTime) {
+            shownControllerChangeModal = true;
+            document.querySelector("#download-container").style.display =
+                "none";
+            document.querySelector(
+                "#download-complete-container",
+            ).style.display = "";
+        }
+    });
+
+    const channel = new BroadcastChannel("sw-messages");
+    channel.addEventListener("message", (event) => {
+        switch (event.data.type) {
             case "install":
-                if(!App.awayTime || isOnItch) break;
-                const downloadContainer = document.querySelector('#download-container');
-                downloadContainer.style.display = '';
+                if (!App.awayTime || isOnItch) break;
+                const downloadContainer = document.querySelector(
+                    "#download-container",
+                );
+                downloadContainer.style.display = "";
                 downloadContainer.onclick = () => {
-                    downloadContainer.style.display = 'none';
-                }
+                    downloadContainer.style.display = "none";
+                };
                 break;
         }
     });
 }
 
 const showError = (msg, stack) => {
-    const element = document.querySelector('#loading-error');
+    const element = document.querySelector("#loading-error");
     element.innerHTML = `<i class="fa-solid fa-warning"></i> ${sanitize(msg)}`;
     element.onclick = () => {
-        if(!stack) return;
+        if (!stack) return;
         showError(stack, msg);
-    }
+    };
     return;
-    document.querySelector('.error-container').style.display = ''
-    document.querySelector('#error-message').textContent = msg;
-}
+    document.querySelector(".error-container").style.display = "";
+    document.querySelector("#error-message").textContent = msg;
+};
 window.onerror = (message) => {
     showError(message);
     App.sendErrorLog(message);
-}
+};
 window.onunhandledrejection = (event) => {
     const reason = event?.reason;
-    const message = typeof reason === 'string' ? reason : reason?.message || 'Unknown rejection';
+    const message =
+        typeof reason === "string"
+            ? reason
+            : reason?.message || "Unknown rejection";
     const stack = reason?.stack || false;
 
     if (/Failed to fetch|Load failed|NetworkError/i.test(message)) return;
 
     showError(event?.reason, event?.reason?.stack);
-    if(stack) App.sendErrorLog(`${message} - ${stack}`);
-}
+    if (stack) App.sendErrorLog(`${message} - ${stack}`);
+};
 
+const handleAnotherTab = () => {
+    const ACTIVE_TAB_KEY = "tamaweb-active-tab";
+    const currentTabId = Math.random().toString(36).slice(2);
+
+    const activate = () => {
+        localStorage.setItem(ACTIVE_TAB_KEY, currentTabId);
+    };
+    const deactivate = () => {
+        if (localStorage.getItem(ACTIVE_TAB_KEY) === currentTabId)
+            localStorage.removeItem(ACTIVE_TAB_KEY);
+    };
+
+    window.addEventListener("storage", (e) => {
+        if (e.key !== ACTIVE_TAB_KEY) return;
+        if (e.newValue && e.newValue !== currentTabId) {
+            App?.handlers?.handle_another_active_tab();
+        }
+    });
+
+    window.addEventListener("pagehide", deactivate);
+    window.addEventListener("beforeunload", deactivate);
+
+    activate();
+};
+
+handleAnotherTab();
 handleServiceWorker();
 App.init();

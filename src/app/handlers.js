@@ -778,7 +778,7 @@ App.handlers = {
                     },
                 },
                 {
-                    name: `aquarium ${App.getBadge()}`,
+                    name: `aquarium`,
                     onclick: () => {
                         Activities.goToAquarium();
                     },
@@ -1208,7 +1208,7 @@ App.handlers = {
                 {
                     // _ignore: !App.isTester(),
                     _ignore: App.isOnItch,
-                    name: `mods ${App.getBadge()}`,
+                    name: `mods`,
                     onclick: () => {
                         const display = App.displayList([
                             {
@@ -1232,7 +1232,7 @@ App.handlers = {
                             },
                             {
                                 _mount: (e) =>
-                                    (e.innerHTML = `${getStateIcon(App.settings.enableMods)} Mods: <i>${App.settings.enableMods ? "active" : "deactive"}</i> ${App.getBadge()}`),
+                                    (e.innerHTML = `${getStateIcon(App.settings.enableMods)} Mods: <i>${App.settings.enableMods ? "active" : "deactive"}</i>`),
                                     onclick: (e) => {
                                         App.displayConfirm(
                                             ...GenericUIDef.binaryConfirm({
@@ -2852,7 +2852,7 @@ App.handlers = {
                     _disable:
                         App.petDefinition.lifeStage <=
                         PetDefinition.LIFE_STAGE.baby,
-                    name: `cook ${App.getBadge()}`,
+                    name: `cook`,
                     onclick: () => {
                         return App.displayList([
                             {
@@ -2876,7 +2876,7 @@ App.handlers = {
                                 },
                             },
                             {
-                                name: `ingredients ${App.getBadge()}`,
+                                name: `ingredients`,
                                 onclick: () => {
                                     return App.displayList([
                                         {
@@ -2884,13 +2884,18 @@ App.handlers = {
                                             onclick: () => {
                                                 return App.displayList([
                                                     {
-                                                        name: `
-                                                        <div class="ingredients__container" style="row-gap: 4px">
-                                                            ${App.getHarvestInventoryUI((item) => !item.def.inedible)}
-                                                            ${App.getIngredientInventoryUI()}
-                                                            ${App.getFishInventoryUI()}
-                                                        </div>
-                                                        `,
+                                                        name: (() => {
+                                                            const harvestUI = App.getHarvestInventoryUI(
+                                                                (item) => !item.def.inedible,
+                                                            );
+                                                            const ingredientUI = App.getIngredientInventoryUI();
+                                                            const fishUI = App.getFishInventoryUI();
+                                                            const inventoryUI = harvestUI + ingredientUI + fishUI;
+
+                                                            return inventoryUI
+                                                                ? `<div class="ingredients__container" style="row-gap: 4px">${inventoryUI}</div>`
+                                                                : App.getEmptyStateUI("Empty inventory");
+                                                        })(),
                                                         type: "text",
                                                     },
                                                 ])
@@ -3153,7 +3158,7 @@ App.handlers = {
                     },
                 },
                 {
-                    name: `collections ${App.getBadge()}`,
+                    name: `collections`,
                     onclick: () => {
                         App.handlers.open_collections();
                         return true;
@@ -6714,14 +6719,14 @@ App.handlers = {
                     },
                 },
                 {
-                    name: `<span class="ellipsis">buy ingredients</span> ${App.getBadge()}`,
+                    name: `<span class="ellipsis">buy ingredients</span>`,
                     onclick: () => {
                         App.handlers.open_ingredient_list({ buyMode: true });
                         return true;
                     },
                 },
                 {
-                    name: `sell ${App.getBadge()}`,
+                    name: `sell`,
                     onclick: () => {
                         App.handlers.open_sell_list();
                         return true;
@@ -6745,7 +6750,7 @@ App.handlers = {
                 },
             },
             {
-                name: `fish ${App.getBadge()}`,
+                name: `fish`,
                 onclick: () => {
                     App.handlers.open_fish_sell_list();
                     return true;
@@ -6954,6 +6959,7 @@ App.handlers = {
         }
 
         if (!justOpened) App.handleShellButton(buttonNumber);
+        else App.temp.fbKeepIndex = false; // reset flag for main menu
 
         App.vibrate();
     },
@@ -7141,5 +7147,30 @@ App.handlers = {
             stopRinging,
             App.constants.ONE_SECOND * (random(9, 14) - 0.5),
         );
+    },
+    handle_another_active_tab: function(){
+        const ELEMENT_ID = 'duplicate-tab-warning';
+
+        if(document.getElementById(ELEMENT_ID)) return;
+
+        App.save = () => {};
+        UI.create({
+            id: ELEMENT_ID,
+            className: 'loading-text',
+            parent: document.body,
+            children: [
+                {
+                    style: 'font-size: initial; margin-inline: 24px;',
+                    className: 'message-bubble',
+                    innerHTML: `
+                    <b>Tamaweb is already running in another tab.</b>
+                    <br><br>
+                    Reload this tab to play here, or switch to the other tab.
+                    <br><br>
+                    <a href="javascript:void(0)" onclick="window.location.reload()">${App.getIcon('refresh')}Reload</a>
+                    `,
+                }
+            ]
+        })
     },
 };

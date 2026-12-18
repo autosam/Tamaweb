@@ -34,11 +34,12 @@ class Activities {
                     onclick: () => {
                         return App.displayList([
                             {
-                                name: `
-                                <div class="ingredients__container" style="row-gap: 4px">
-                                    ${App.getFishInventoryUI()}
-                                </div>
-                                `,
+                                name: (() => {
+                                    const fishUI = App.getFishInventoryUI();
+                                    return fishUI
+                                        ? `<div class="ingredients__container" style="row-gap: 4px">${fishUI}</div>`
+                                        : App.getEmptyStateUI("Empty inventory");
+                                })(),
                                 type: "text",
                             },
                         ])
@@ -3460,11 +3461,12 @@ class Activities {
                     onclick: () => {
                         return App.displayList([
                             {
-                                name: `
-                                <div class="flex-between flex-wrap" style="row-gap: 4px">
-                                    ${App.getHarvestInventoryUI()}
-                                </div>
-                                `,
+                                name: (() => {
+                                    const harvestUI = App.getHarvestInventoryUI();
+                                    return harvestUI
+                                        ? `<div class="flex-between flex-wrap" style="row-gap: 4px">${harvestUI}</div>`
+                                        : App.getEmptyStateUI("Empty inventory");
+                                })(),
                                 type: 'text',
                             },
                         ]);

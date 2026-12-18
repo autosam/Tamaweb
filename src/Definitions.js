@@ -134,7 +134,6 @@ App.definitions = (() => {
                 name: "Market",
                 image: 'resources/img/misc/activity_building_market.png',
                 onEnter: () => Activities.goToMarket(),
-                isNew: true,
             },
             {
                 name: `Game Center`,
@@ -199,7 +198,6 @@ App.definitions = (() => {
                 name: `Fishing Pond`,
                 image: 'resources/img/misc/activity_building_fishing_pond.png',
                 onEnter: () => App.handlers.go_fishing(),
-                isNew: true,
             },
 
         ],
@@ -1444,7 +1442,6 @@ App.definitions = (() => {
                 sprite: 81,
                 price: 6,
                 seedLabel: "spawn",
-                isNew: true,
             },
             // inedibles
             "bamboo": {

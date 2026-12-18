@@ -609,6 +609,7 @@ class PetDefinition {
         this.lastBirthday = new Date();
         this.prepareSprite();
 
+        this.clearWant(false, true);
         this.friends?.forEach(friendDef => {
             if(friendDef.ageUp) friendDef.ageUp(true);
         })
@@ -833,13 +834,15 @@ class PetDefinition {
 
         console.log(current_want);
     }
-    clearWant(fulfilled){
+    clearWant(fulfilled, noCareAdjustment){
         const {current_want} = this.stats;
         console.log('want cleared', {fulfilled});
         current_want.type = null;
         current_want.item = null;
         current_want.appearTime = null;
         current_want.pendingFulfilled = fulfilled;
+
+        if(noCareAdjustment) return;
 
         if(fulfilled){
             this.stats.current_fun += random(30, 50);
