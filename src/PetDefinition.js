@@ -110,7 +110,7 @@ class PetDefinition {
                 }
             ]
         },
-        shocked_without_sound: {
+        shocked_silent: {
             start: 7,
             end: 8,
             frameTime: 250,
@@ -169,6 +169,11 @@ class PetDefinition {
                 }
             ]
         },
+        blush_slient: {
+            start: 8,
+            end: 9,
+            frameTime: 250,
+        },
         cheering: {
             start: 2,
             end: 4,
@@ -177,6 +182,11 @@ class PetDefinition {
                 file: 'cheer.ogg',
                 interval: 2,
             },
+        },
+        cheering_silent: {
+            start: 2,
+            end: 4,
+            frameTime: 250,
         },
         cheering_with_icon: {
             start: 2,

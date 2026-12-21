@@ -912,8 +912,8 @@ class Activities {
             speed: 0.0015,
             curve: 0.5,
             y: main.getPosition("y"),
-            endState: "shocked_without_sound",
-            animation: "shocked_without_sound",
+            endState: "shocked_silent",
+            animation: "shocked_silent",
         });
         App.pet.playSound('resources/sounds/shock.ogg', true);
         main.actor.stopMove();

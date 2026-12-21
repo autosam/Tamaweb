@@ -897,13 +897,13 @@ class Pet extends Object2d {
         // good animations
         if(!hasBadMoodlets){
             if(random(0, 100) < 10){
-                let animations = [
+                const animations = [
                     {name: 'sitting', length: random(2000, 4000)},
-                    {name: 'blush', length: random(550, 1000)},
-                    {name: 'cheering', length: random(550, 1000)},
-                    {name: 'shocked', length: random(450, 800)},
+                    {name: 'blush_slient', length: random(550, 1000)},
+                    {name: 'cheering_silent', length: random(550, 1000)},
+                    {name: 'shocked_silent', length: random(450, 800)},
                 ];
-                let animation = randomFromArray(animations);
+                const animation = randomFromArray(animations);
                 this.triggerScriptedState(animation.name, animation.length, random(10000, 20000));
                 this.stopMove();
             } else if(random(0, 105) < 3 && this.isMainPet){
