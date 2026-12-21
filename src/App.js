@@ -3334,7 +3334,8 @@ const App = {
             if (speechIndex++ >= content.length) {
                 return clearInterval(speechSoundInterval);
             }
-            if (icon) App.playSpeechSound(content[speechIndex], pitch);
+            const currentLetter = content[speechIndex];
+            if (icon) App.playSpeechSound(currentLetter, pitch);
         }, 50);
 
         const iconContent = !icon

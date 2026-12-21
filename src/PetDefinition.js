@@ -746,13 +746,20 @@ class PetDefinition {
             'playdate',
             'item',
             'minigame',
-            'fishing',
-            'mailing',
             // 'park',
             // 'redecor',
             // 'accessory',
         ]
 
+        const inventoryFishCount = Object.entries(App.pet.inventory.fish)
+            .map(([_, count]) => count)
+            .reduce((current, sum) => current + sum, 0);
+        if(Boolean(inventoryFishCount) && random(0, 1)){
+            possibleCategories.push('fishing');
+        }
+        if(random(0, 1)){
+            possibleCategories.push('mailing');
+        }
         if(App.pet.hasMoodlet('hungry')){
             possibleCategories.push('hungry', 'hungry', 'hungry');
         }

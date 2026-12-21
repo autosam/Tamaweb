@@ -5018,6 +5018,7 @@ class Activities {
         App.toggleGameplayControls(false);
 
         if(!force && App.pet.stats.current_bladder > App.pet.stats.max_bladder / 2){ // more than half
+            App.pet.x = '70%';
             App.pet.playRefuseAnimation(() => {
                 App.setScene(App.scene.home);
                 App.toggleGameplayControls(true);
