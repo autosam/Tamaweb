@@ -1401,6 +1401,7 @@ const App = {
                         App.queueEvent(() => {
                             friendDef.increaseFriendship(friendshipGain);
                             friendDef.stats.player_sent_letter = false;
+                            App.sendAnalytics("get_letter", ratingKey);
                             Activities.getMail({
                                 onEndFn: () => {
                                     App.handlers.show_letter({

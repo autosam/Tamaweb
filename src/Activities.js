@@ -2,6 +2,7 @@ class Activities {
     static async goToAquarium(){
         App.closeAllDisplays();
         App.setScene(App.scene.aquarium);
+        App.sendAnalytics('visit_aquarium');
 
         const availableFish = shuffleArray(
             Object.keys(App.pet.inventory.fish).filter(
@@ -60,6 +61,7 @@ class Activities {
         const FISHING_SCENE = App.scene.fishing_deck;
         App.closeAllDisplays();
         App.setScene(FISHING_SCENE);
+        App.sendAnalytics('fishing_game');
         App.pet.triggerScriptedState('idle', App.INF, false, true);
         App.pet.stopMove();
         App.pet.x = '50%';
@@ -166,6 +168,7 @@ class Activities {
                     currentFishDef.name,
                     1
                 );
+                App.sendAnalytics('caught_fish', currentFishDef.name);
                 const isNewFish = App.handlers.add_fish_to_collection(currentFishDef.name);
                 Missions.done(Missions.TYPES.catch_fish);
                 App.petDefinition.checkWant(true, App.constants.WANT_TYPES.fishing);
@@ -634,6 +637,7 @@ class Activities {
     static async goToPostOffice(onEndCallback) {
         App.setScene(App.scene.post_office);
         App.toggleGameplayControls(false);
+        App.sendAnalytics('visit_post_office');
 
         const clippedCounterObject = new Object2d({
             img: App.scene.post_office.image,
@@ -823,6 +827,7 @@ class Activities {
                                             time: Date.now(),
                                             rating: letterRating
                                         }
+                                        App.sendAnalytics('send_letter', letterRating);
                                         App.petDefinition.checkWant(
                                             true,
                                             App.constants.WANT_TYPES.mailing,
