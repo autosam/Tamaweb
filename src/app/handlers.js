@@ -3690,6 +3690,7 @@ App.handlers = {
                 onclick: () => {
                     App.pet.stats.gold += price;
                     App.addNumToObject(App.pet.inventory.fish, fishName, -1);
+                    App.sendAnalytics("sell_fish", fishName);
                     App.handlers.open_fish_sell_list({
                         activeIndex: sliderInstance?.getCurrentIndex(),
                     });
