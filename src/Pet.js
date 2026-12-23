@@ -1273,8 +1273,10 @@ class Pet extends Object2d {
                 ['idle', 'idle_uncomfortable'],
                 ['idle_side', 'idle_side_uncomfortable'],
                 ['cheering', 'mild_uncomfortable'],
+                ['cheering_silent', 'mild_uncomfortable'],
                 ['cheering_with_icon', 'mild_uncomfortable'],
                 ['blush', 'idle'],
+                ['blush_silent', 'idle'],
                 ['kissing', 'idle_side_uncomfortable'],
             ]
             replacableStates.forEach(([originalState, replacementState]) => {
