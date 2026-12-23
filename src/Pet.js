@@ -1125,7 +1125,8 @@ class Pet extends Object2d {
             stats.current_care_tick -= care_depletion_rate;
         })
         if(stats.current_care_tick < 0) {
-            stats.current_care_tick = 200;
+            stats.current_care_tick = 200; // double the time required for the next drop
+            stats.current_discipline -= random(2, 5);
             this.petDefinition.adjustCare(false);
         }
         // increasing
