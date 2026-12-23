@@ -2164,7 +2164,7 @@ App.handlers = {
         };
 
         const skillProgressConfig = {
-            indicatorPercent: 30,
+            // indicatorPercent: 30,
         }
 
         const list = UI.genericListContainer();
@@ -2232,7 +2232,7 @@ App.handlers = {
                             <div class="inner-padding b-radius-10 uppercase list-text surface-stylized ${!App.settings.skillsAffectingEvolution ? "hidden" : ""}">
                                 <small>
                                     <i class="fa-solid fa-info-circle"></i>
-                                    <u class="italic cursor-pointer" onclick="App.displayPopup('<small>when the skill\\'s progress bar turns <b>orange</b> or <b>green</b></small>')">High enough</u> skills will override care ratings <b>above 1</b> when evolving.
+                                    <u class="italic cursor-pointer click-sound" onclick="App.displayPopup('<small>when the skill\\'s progress bar turns <b>orange</b> or <b>green</b></small>')">High enough</u> skills will override care ratings <b>above 1</b> when evolving.
                                     <hr>
                                     <div>
                                         <span class="flex-between items-center no-width-children"> ${App.getIcon("special:endurance")}➜ ${getCareRatingIcons(1, undefined, 16)} </span>
@@ -2338,7 +2338,7 @@ App.handlers = {
             );
             if (isUnlocked) unlockedFishCount++;
             return {
-                className: `collection__char ${!isUnlocked ? "locked" : ""}`,
+                className: `collection__char click-sound ${!isUnlocked ? "locked" : ""}`,
                 innerHTML: App.getFishCSprite(def.sprite),
                 onclick: () => {
                     if(!isUnlocked) return;

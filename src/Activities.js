@@ -917,8 +917,8 @@ class Activities {
             speed: 0.0015,
             curve: 0.5,
             y: main.getPosition("y"),
-            endState: "shocked_without_sound",
-            animation: "shocked_without_sound",
+            endState: "shocked_silent",
+            animation: "shocked_silent",
         });
         App.pet.playSound('resources/sounds/shock.ogg', true);
         main.actor.stopMove();
@@ -5023,6 +5023,7 @@ class Activities {
         App.toggleGameplayControls(false);
 
         if(!force && App.pet.stats.current_bladder > App.pet.stats.max_bladder / 2){ // more than half
+            App.pet.x = '70%';
             App.pet.playRefuseAnimation(() => {
                 App.setScene(App.scene.home);
                 App.toggleGameplayControls(true);

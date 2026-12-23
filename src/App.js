@@ -3335,7 +3335,8 @@ const App = {
             if (speechIndex++ >= content.length) {
                 return clearInterval(speechSoundInterval);
             }
-            if (icon) App.playSpeechSound(content[speechIndex], pitch);
+            const currentLetter = content[speechIndex];
+            if (icon) App.playSpeechSound(currentLetter, pitch);
         }, 50);
 
         const iconContent = !icon
@@ -4972,10 +4973,10 @@ class DebugHelper {
 
         const rows = lifeStages.flatMap((lifeStage) =>
             modes.map((mode) => {
-                const report = App.pet.getStatsDepletionRates(
-                    mode.isOffline,
-                    lifeStage,
-                );
+                const report = App.pet.getStatsDepletionRates({
+                    isOffline: mode.isOffline,
+                    targetLifeStage: lifeStage,
+                });
                 return {
                     lifeStage: PetDefinition.getLifeStageLabel(lifeStage),
                     mode: mode.label,
