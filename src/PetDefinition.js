@@ -279,6 +279,7 @@ class PetDefinition {
         death_tick_rate: 0.000289,
         // care
         max_care: 3,
+        care_depletion_rate: 0.0048,
         // wander (sec)
         wander_min: 0.5,
         wander_max: 4,
@@ -299,6 +300,7 @@ class PetDefinition {
         current_cleanliness: 50,
         current_death_tick: 100,
         current_care: 1,
+        current_care_tick: 100,
         current_discipline: random(5, 20),
 
         // gold
@@ -418,6 +420,7 @@ class PetDefinition {
                     is_dead: this.stats.is_dead,
                     current_want: this.stats.current_want,
                     current_care: this.stats.current_care,
+                    current_care_tick: this.stats.current_care_tick,
                     should_care_increase: this.stats.should_care_increase,
                     used_toilet: this.stats.used_toilet,
                     is_potty_trained: this.stats.is_potty_trained,
@@ -516,6 +519,7 @@ class PetDefinition {
         this.stats.is_misbehaving = false;
         this.stats.current_discipline = 100;
         this.stats.current_care = 3;
+        this.stats.current_care_tick = 100;
     }
 
     loadAccessories(accessories){
@@ -548,8 +552,8 @@ class PetDefinition {
         return PetDefinition.getLifeStage(this.sprite);
     }
 
-    getLifeStageLabel(){
-        return PetDefinition.getLifeStageLabel(this.getLifeStage())
+    getLifeStageLabel(stage = this.getLifeStage()){
+        return PetDefinition.getLifeStageLabel(stage)
     }
 
     prepareSprite(){

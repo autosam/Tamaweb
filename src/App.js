@@ -4972,10 +4972,10 @@ class DebugHelper {
 
         const rows = lifeStages.flatMap((lifeStage) =>
             modes.map((mode) => {
-                const report = App.pet.getStatsDepletionRates(
-                    mode.isOffline,
-                    lifeStage,
-                );
+                const report = App.pet.getStatsDepletionRates({
+                    isOffline: mode.isOffline,
+                    targetLifeStage: lifeStage,
+                });
                 return {
                     lifeStage: PetDefinition.getLifeStageLabel(lifeStage),
                     mode: mode.label,

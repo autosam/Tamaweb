@@ -915,7 +915,6 @@ class Pet extends Object2d {
         if(!this.isMainPet || this.stats.is_dead) return;
 
         let stats = this.stats;
-        const previousStats = Object.assign({}, this.stats);
         const { hasTrait } = this.petDefinition;
 
         let depletion_mult = 1, offlineAndIsNight = false;
@@ -1112,9 +1111,6 @@ class Pet extends Object2d {
         this.sicknessOverlay.hidden = stats.current_death_tick >= max_death_tick / 2;
 
         // care rating check
-        if(App.temp.sessionCareRatingReduceCooldownTicks == null){
-            App.temp.sessionCareRatingReduceCooldownTicks = 0;
-        }
         const careAffectingStats = [
             'current_health',
             'current_fun',
@@ -1122,23 +1118,14 @@ class Pet extends Object2d {
             'current_cleanliness',
         ]
         careAffectingStats.forEach(statName => {
-            // decreasing
-            if(
-                previousStats[statName] != 0
-                && this.stats[statName] == 0
-                && !isOfflineProgression
-            ) {
-                App.temp.sessionCareRatingReduceCooldownTicks--;
-                if(App.temp.sessionCareRatingReduceCooldownTicks <= 0){
-                    App.temp.sessionCareRatingReduceCooldownTicks = 2;
-                    this.petDefinition.adjustCare(false);
-                    stats.current_discipline -= random(2, 5);
-                }
-            }
+            if(stats[statName] > 0) return;
+
+            let care_depletion_rate = stats.care_depletion_rate;
+            if(offlineAndIsNight || stats.is_sleeping) care_depletion_rate *= 0.5;
+            stats.current_care_tick -= care_depletion_rate;
         })
-        const areAllStatsEmpty = careAffectingStats.every(statName => this.stats[statName] <= 0);
-        if(areAllStatsEmpty){
-            this.stats.current_care = 1;
+        if(stats.current_care_tick < 0) {
+            stats.current_care_tick = 200;
             this.petDefinition.adjustCare(false);
         }
         // increasing
@@ -1149,6 +1136,7 @@ class Pet extends Object2d {
             if(this.stats.should_care_increase){
                 this.stats.should_care_increase = false;
                 this.petDefinition.adjustCare(true);
+                stats.current_care_tick = 100;
             }
         } else if(shouldResetCareIncreaseFlag) {
             this.stats.should_care_increase = true;
@@ -1509,47 +1497,83 @@ class Pet extends Object2d {
         if(!this.isMainPet || App.haveAnyDisplays()) return;
         App.playSound(sound, force);
     }
-    getStatsDepletionRates(isOffline, targetLifeStage, hour){
+    getStatsDepletionRates({
+        isOffline,
+        targetLifeStage,
+        hour = 12,
+        shouldAdvanceTime = true,
+    }){
         App.petDefinition.maxStats();
         const currentLifeStage = this.petDefinition.lifeStage;
         if(targetLifeStage != null) this.petDefinition.lifeStage = targetLifeStage;
         const { MAX_OFFLINE_PROGRESSION_SECS } = App.constants;
 
+        let currentHour = hour,
+            currentMinute = 0,
+            currentSecond = 0;
+
+        const advanceTime = () => {
+            currentSecond++;
+            if(currentSecond >= 60){
+                currentMinute++;
+                currentSecond = 0;
+            }
+            if(currentMinute >= 60){
+                currentHour++;
+                currentMinute = 0;
+            }
+            if(currentHour >= 24){
+                currentHour = 0;
+            }
+        }
+        const getTime = () => {
+            return `${currentHour.toString().padStart(2, '0')}:${currentMinute.toString().padStart(2, '0')}:${currentSecond.toString().padStart(2, '0')}`;
+        }
+
         const report = {};
 
-        App.temp.sessionCareRatingReduceCooldownTicks = 0;
-
         for(let i = 0; i < MAX_OFFLINE_PROGRESSION_SECS; i++){
-            this.statsManager(isOffline, hour);
-            this.statsManager(isOffline, hour);
+            if(shouldAdvanceTime){
+                advanceTime();
+            }
+
+            const careRating = this.stats.current_care;
+
+            this.statsManager(isOffline, currentHour);
+            this.statsManager(isOffline, currentHour);
+
+            if(careRating !== this.stats.current_care){
+                console.log(`Care rating changed from ${careRating} to ${this.stats.current_care} at ${getTime()}`);
+            }
 
             // prevents dying
             // this.stats.current_hunger += 1;
 
             let min = {m: i / 60, s: i, h: i / 60 / 60, ms: i * 1000};
-            if(this.stats.current_hunger <= 0 && !report.hunger) report.hunger = {...min, stat: this.stats.current_hunger};
-            if(this.stats.current_sleep <= 2 && !report.sleep) report.sleep = {...min, stat: this.stats.current_sleep};
-            if(this.stats.current_fun <= 0 && !report.fun) report.fun = {...min, stat: this.stats.current_fun};
-            if(this.stats.current_bladder <= 3 && !report.bladder) report.bladder = {...min, stat: this.stats.current_bladder};
-            if(this.stats.current_cleanliness <= 0 && !report.cleanliness) report.cleanliness = {...min, stat: this.stats.current_cleanliness};
-            if(this.stats.current_health <= 0 && !report.health) report.health = {...min, stat: this.stats.current_health};
-            if(this.stats.current_death_tick <= 0 && !report.death_tick) report.death_tick = {...min, stat: this.stats.current_death_tick};
-            if(this.stats.current_discipline <= 0 && !report.discipline) report.discipline = {...min, stat: this.stats.current_discipline};
-            if(this.stats.current_care <= 1 && !report.care) report.care = {...min, stat: this.stats.current_care};
+            if(this.stats.current_hunger <= 0 && !report.hunger) report.hunger = {...min, stat: this.stats.current_hunger, endTime: getTime()};
+            if(this.stats.current_sleep <= 2 && !report.sleep) report.sleep = {...min, stat: this.stats.current_sleep, endTime: getTime()};
+            if(this.stats.current_fun <= 0 && !report.fun) report.fun = {...min, stat: this.stats.current_fun, endTime: getTime()};
+            if(this.stats.current_bladder <= 3 && !report.bladder) report.bladder = {...min, stat: this.stats.current_bladder, endTime: getTime()};
+            if(this.stats.current_cleanliness <= 0 && !report.cleanliness) report.cleanliness = {...min, stat: this.stats.current_cleanliness, endTime: getTime()};
+            if(this.stats.current_health <= 0 && !report.health) report.health = {...min, stat: this.stats.current_health, endTime: getTime()};
+            if(this.stats.current_death_tick <= 0 && !report.death_tick) report.death_tick = {...min, stat: this.stats.current_death_tick, endTime: getTime()};
+            if(this.stats.current_discipline <= 0 && !report.discipline) report.discipline = {...min, stat: this.stats.current_discipline, endTime: getTime()};
+            if(this.stats.current_care <= 1 && !report.care) report.care = {...min, stat: this.stats.current_care, endTime: getTime()};
         }
 
-        console.log(`Time every stats hit ~0:`, report);
+        console.log(`Time every stats hit ~0:`);
         console.log(`
-            Life Stage: ${App.petDefinition.getLifeStageLabel()}
+            Life Stage: ${App.petDefinition.getLifeStageLabel(this.petDefinition.lifeStage)}
             ${isOffline ? 'While offline' : 'While actively playing'}
+            Started at ${hour}:0:0
             -----
-            hunger: ${humanizeExactDuration(report.hunger?.ms)}
-            sleep: ${humanizeExactDuration(report.sleep?.ms)}
-            fun: ${humanizeExactDuration(report.fun?.ms)}
-            bladder: ${humanizeExactDuration(report.bladder?.ms)}
-            cleanliness: ${humanizeExactDuration(report.cleanliness?.ms)}
-            health: ${humanizeExactDuration(report.health?.ms)}
-            care: ${humanizeExactDuration(report.care?.ms)}
+            hunger: ${humanizeExactDuration(report.hunger?.ms)} at ${report.hunger?.endTime}
+            sleep: ${humanizeExactDuration(report.sleep?.ms)} at ${report.sleep?.endTime}
+            fun: ${humanizeExactDuration(report.fun?.ms)} at ${report.fun?.endTime}
+            bladder: ${humanizeExactDuration(report.bladder?.ms)} at ${report.bladder?.endTime}
+            cleanliness: ${humanizeExactDuration(report.cleanliness?.ms)} at ${report.cleanliness?.endTime}
+            health: ${humanizeExactDuration(report.health?.ms)} at ${report.health?.endTime}
+            care: ${humanizeExactDuration(report.care?.ms)} at ${report.care?.endTime}
         `)
 
         this.petDefinition.lifeStage = currentLifeStage;
