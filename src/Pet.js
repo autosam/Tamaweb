@@ -1144,6 +1144,14 @@ class Pet extends Object2d {
         } else if(shouldResetCareIncreaseFlag) {
             this.stats.should_care_increase = true;
         }
+        const shouldSlowlyIncrease = careAffectingStats.every(statName => this.stats[statName] > 70);
+        if(shouldSlowlyIncrease && !offlineAndIsNight) {
+            stats.current_care_tick += stats.care_depletion_rate;
+            if(stats.current_care_tick > 210) {
+                stats.current_care_tick = 100;
+                this.petDefinition.adjustCare(true);
+            }
+        }
 
         // moodlets
         const hasGrumpyTrait = hasTrait('grumpy');
@@ -1579,6 +1587,7 @@ class Pet extends Object2d {
             cleanliness: ${humanizeExactDuration(report.cleanliness?.ms)} at ${report.cleanliness?.endTime}
             health: ${humanizeExactDuration(report.health?.ms)} at ${report.health?.endTime}
             care: ${humanizeExactDuration(report.care?.ms)} at ${report.care?.endTime}
+            death: ${humanizeExactDuration(report.death_tick?.ms)} at ${report.death_tick?.endTime}
         `)
 
         this.petDefinition.lifeStage = currentLifeStage;
