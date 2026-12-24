@@ -284,7 +284,7 @@ class PetDefinition {
         death_tick_rate: 0.000289,
         // care
         max_care: 3,
-        care_depletion_rate: 0.0048,
+        care_depletion_rate: 0.00385,
         // wander (sec)
         wander_min: 0.5,
         wander_max: 4,
