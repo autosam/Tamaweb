@@ -8,8 +8,8 @@
   "display": "standalone",
   "display_override": ["standalone", "fullscreen", "window-controls-overlay"],
   "dir": "auto",
-  "background_color": "#ffdead",
-  "theme_color": "#ffdead",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "icons": [
     {
       "src": "android-icon-36x36.png",
