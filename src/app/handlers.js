@@ -3541,6 +3541,11 @@ App.handlers = {
 
             const iconElement = App.getItemCSprite(current.sprite);
 
+            const isInAppropriateForAge = "age" in current &&
+                !current.age?.includes(App.petDefinition.lifeStage);
+
+            if(isInAppropriateForAge) continue;
+
             list.push({
                 isNew: !!current.isNew,
                 shortName: `<div class="icon">${iconElement}</div> <span class="ellipsis">${item.toUpperCase()}</span>`,
@@ -3566,14 +3571,6 @@ App.handlers = {
                         return customPayload({ ...current, name: item });
                     }
 
-                    if (
-                        "age" in current &&
-                        !current.age?.includes(App.petDefinition.lifeStage)
-                    ) {
-                        return App.displayPopup(
-                            `This item is not appropriate for ${App.petDefinition.name}'s age!`,
-                        );
-                    }
                     Activities.useItem({ ...current, name: item });
                 },
             });

@@ -77,6 +77,11 @@ class PetDefinition {
                 interval: 2,
             },
         },
+        angry_silent: {
+            start: 6,
+            end: 7,
+            frameTime: 500,
+        },
         eating: {
             start: 14,
             end: 16,
