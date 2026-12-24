@@ -149,6 +149,7 @@ class Activities {
                     volume: 0.15,
                     playbackRate: 6 + Math.random(),
                 });
+                App.vibrate();
 
                 if(fishHealth > 0) return;
                 App.pet.setState('cheering');
@@ -769,6 +770,7 @@ class Activities {
             await TimelineDirector.wait(200);
             clerk.setState('idle_side');
             await TimelineDirector.wait(100);
+            App.playSound('resources/sounds/shock.ogg', true)
             await clerk.bob({maxCycles: 1, animation: 'shocked', landAnimation: 'idle'});
 
             await TimelineDirector.wait(200);
@@ -3311,6 +3313,9 @@ class Activities {
                                 Activities.task_floatingObjects(10, ['resources/img/misc/add_green_01.png']);
                                 App.sendAnalytics('plant', plantName);
                                 mainList.close();
+                                setTimeout(() => {
+                                    App.playSound('resources/sounds/blush.ogg', true);
+                                })
                                 return true;
                             }
                             return false;
@@ -3353,6 +3358,7 @@ class Activities {
                             await App.wait(500);
                             plant.water();
                             Missions.done(Missions.TYPES.water_crop);
+                            App.playSound('resources/sounds/blush.ogg', true);
                         }
                         wateringCan.removeObject();
                         App.pet.stats.current_expression += 0.5;
@@ -6561,6 +6567,7 @@ class Activities {
             repositionAction();
             advanceProgress();
             App.playSound('resources/sounds/ui_click_05.ogg');
+            App.vibrate();
         }
     }
     static async plantMatchingGame(){

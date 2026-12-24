@@ -558,6 +558,7 @@ class Pet extends Object2d {
         let hungerReplenishValue = value || 0;
 
         if(!type) type = 'food';
+        const isFavorite = this.petDefinition.isFavorite(foodSpriteCellNumber, type);
 
         App.toggleGameplayControls(false, () => {
             this.stopScriptedState();
@@ -579,7 +580,6 @@ class Pet extends Object2d {
                 return true;
             }
 
-            const isFavorite = this.petDefinition.isFavorite(foodSpriteCellNumber, type);
             if(isFavorite) return false;
 
             switch(type){
@@ -699,6 +699,8 @@ class Pet extends Object2d {
         }, () => {
             if(App.time - lastFoodSpriteIndexChangeMs > 1200){
                 lastFoodSpriteIndexChangeMs = App.time;
+
+                if(isFavorite) Activities.task_floatingHearts();
 
                 foodSpriteIndex = clamp(foodSpriteIndex + 1, baseFoodSpriteIndex, baseFoodSpriteIndex + 2);
 
@@ -899,7 +901,7 @@ class Pet extends Object2d {
             if(random(0, 100) < 10){
                 const animations = [
                     {name: 'sitting', length: random(2000, 4000)},
-                    {name: 'blush_slient', length: random(550, 1000)},
+                    {name: 'blush_silent', length: random(550, 1000)},
                     {name: 'cheering_silent', length: random(550, 1000)},
                     {name: 'shocked_silent', length: random(450, 800)},
                 ];
@@ -907,7 +909,7 @@ class Pet extends Object2d {
                 this.triggerScriptedState(animation.name, animation.length, random(10000, 20000));
                 this.stopMove();
             } else if(random(0, 105) < 3 && this.isMainPet){
-                this.jump();
+                this.jump(undefined, true);
             }
         }
     }
@@ -1802,6 +1804,12 @@ class Pet extends Object2d {
                 if(this.pet.targetX == 0) this.pet.targetX = 100 - this.pet.spritesheet.cellSize;
                 else this.pet.targetX = 0;
             }
+
+            if(!this.soundTimer || this.soundTimer <= 0) {
+                this.soundTimer = 750;
+                this.pet.playSound(`resources/sounds/cheer.ogg`, true);
+            }
+            this.soundTimer -= App.deltaTime;
         },
         moveCheck: function(){
             if(this.pet.x === this.pet.targetX || this.pet.targetX === undefined) {

@@ -77,6 +77,11 @@ class PetDefinition {
                 interval: 2,
             },
         },
+        angry_silent: {
+            start: 6,
+            end: 7,
+            frameTime: 500,
+        },
         eating: {
             start: 14,
             end: 16,
@@ -169,7 +174,7 @@ class PetDefinition {
                 }
             ]
         },
-        blush_slient: {
+        blush_silent: {
             start: 8,
             end: 9,
             frameTime: 250,
@@ -279,7 +284,7 @@ class PetDefinition {
         death_tick_rate: 0.000289,
         // care
         max_care: 3,
-        care_depletion_rate: 0.0048,
+        care_depletion_rate: 0.00385,
         // wander (sec)
         wander_min: 0.5,
         wander_max: 4,
