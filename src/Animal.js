@@ -90,7 +90,7 @@ class Animal extends Pet {
         this.animalDefinition = this.petDefinition;
     }
     async interactWith(other, interactionConfig = {
-        animation: randomFromArray(['cheering_silent', 'shocked_silent', 'blush_slient', 'sitting', 'angry_silent', 'kissing']),
+        animation: randomFromArray(['cheering_silent', 'shocked_silent', 'blush_silent', 'sitting', 'angry_silent', 'kissing']),
         length: random(2000, 5000),
     }){
         other.stopMove();

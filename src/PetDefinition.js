@@ -174,7 +174,7 @@ class PetDefinition {
                 }
             ]
         },
-        blush_slient: {
+        blush_silent: {
             start: 8,
             end: 9,
             frameTime: 250,

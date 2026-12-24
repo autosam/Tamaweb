@@ -901,7 +901,7 @@ class Pet extends Object2d {
             if(random(0, 100) < 10){
                 const animations = [
                     {name: 'sitting', length: random(2000, 4000)},
-                    {name: 'blush_slient', length: random(550, 1000)},
+                    {name: 'blush_silent', length: random(550, 1000)},
                     {name: 'cheering_silent', length: random(550, 1000)},
                     {name: 'shocked_silent', length: random(450, 800)},
                 ];
