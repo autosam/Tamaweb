@@ -1,4 +1,11 @@
-const channel = new BroadcastChannel("sw-messages");
+let channel = null;
+try {
+  if (typeof BroadcastChannel === "function") {
+    channel = new BroadcastChannel("sw-messages");
+  }
+} catch (err) {
+  console.warn("[SW] BroadcastChannel unavailable:", err);
+}
 
 let definitionsLoaded = false;
 let CACHE_NAME = null;
@@ -89,7 +96,7 @@ function optOutServiceWorkerAutoPreload(installEvent) {
 self.addEventListener("install", (e) => {
   self.skipWaiting();
 
-  channel.postMessage({ type: "install" });
+  channel?.postMessage({ type: "install" });
   optOutServiceWorkerAutoPreload(e);
 
   e.waitUntil(
@@ -110,7 +117,7 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("activate", (event) => {
-  channel.postMessage({ type: "activate" });
+  channel?.postMessage({ type: "activate" });
   event.waitUntil(
     (async () => {
       ensureDefinitions();

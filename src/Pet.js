@@ -772,7 +772,7 @@ class Pet extends Object2d {
             if(shouldIncreaseDiscipline){
                 this.stats.last_time_praise_given = App.fullTime;
                 Activities.task_nonSwayingFloatingObjects(10, ['resources/img/misc/arrow_up_green_01.png'], [100, 150]);
-                this.stats.current_discipline += random(1, 4);
+                this.stats.current_discipline += random(1, 2);
                 App.save();
             }
             this.playCheeringAnimation(false, !shouldIncreaseDiscipline);
