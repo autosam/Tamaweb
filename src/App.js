@@ -1941,8 +1941,11 @@ const App = {
                             () => window.location.reload(),
                         );
                         break;
-                    case "activity:reckoning":
-                        Activities.reckoning(true);
+                    case "activity":
+                        if(typeof Activities[commandPayload] === 'function') {
+                            App.closeAllDisplays();
+                            Activities[commandPayload]();
+                        } else App.displayPopup(`${commandPayload} not found.`)
                         break;
                     case "give_food_once":
                         const [foodKey, amount] = commandPayload.split("|");
@@ -2654,6 +2657,7 @@ const App = {
             if (
                 (!App.pet.isInteractingWith && !App.pet.isHovered) ||
                 (!App.mouse.isDown && !App.pet.isInteractingWith)
+                || App.haveAnyDisplays()
             )
                 return unregisterInteractionDetector();
 
@@ -4514,7 +4518,7 @@ const App = {
     vibrate: function (dur, force) {
         if (!App.settings.vibrate && !force) return;
         if (!navigator?.vibrate) return;
-        navigator?.vibrate(dur || 35);
+        navigator?.vibrate(dur || 20);
     },
     sendAnalytics: function (type, value, force) {
         if (!force && App.ENV !== "prod") return;

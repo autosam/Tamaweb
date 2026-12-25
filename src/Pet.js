@@ -772,7 +772,7 @@ class Pet extends Object2d {
             if(shouldIncreaseDiscipline){
                 this.stats.last_time_praise_given = App.fullTime;
                 Activities.task_nonSwayingFloatingObjects(10, ['resources/img/misc/arrow_up_green_01.png'], [100, 150]);
-                this.stats.current_discipline += random(1, 4);
+                this.stats.current_discipline += random(1, 2);
                 App.save();
             }
             this.playCheeringAnimation(false, !shouldIncreaseDiscipline);
@@ -1143,6 +1143,14 @@ class Pet extends Object2d {
             }
         } else if(shouldResetCareIncreaseFlag) {
             this.stats.should_care_increase = true;
+        }
+        const shouldSlowlyIncrease = careAffectingStats.every(statName => this.stats[statName] > 70);
+        if(shouldSlowlyIncrease && !offlineAndIsNight) {
+            stats.current_care_tick += stats.care_depletion_rate;
+            if(stats.current_care_tick > 210) {
+                stats.current_care_tick = 100;
+                this.petDefinition.adjustCare(true);
+            }
         }
 
         // moodlets
@@ -1579,6 +1587,7 @@ class Pet extends Object2d {
             cleanliness: ${humanizeExactDuration(report.cleanliness?.ms)} at ${report.cleanliness?.endTime}
             health: ${humanizeExactDuration(report.health?.ms)} at ${report.health?.endTime}
             care: ${humanizeExactDuration(report.care?.ms)} at ${report.care?.endTime}
+            death: ${humanizeExactDuration(report.death_tick?.ms)} at ${report.death_tick?.endTime}
         `)
 
         this.petDefinition.lifeStage = currentLifeStage;

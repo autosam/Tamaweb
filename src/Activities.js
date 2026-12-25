@@ -139,6 +139,8 @@ class Activities {
         }
 
         const handleClick = () => {
+            App.vibrate(10);
+
             if(isDuringCatchingWindow()){
                 fishHealth --;
                 nextCatchWindowTime = App.time + 500;
@@ -421,7 +423,7 @@ class Activities {
                         playbackRate: 4,
                         preservesPitch: false,
                     });
-                    App.vibrate(10);
+                    App.vibrate(me.attackMs);
                 }
             }
         })
@@ -5254,6 +5256,69 @@ class Activities {
             });
         });
     }
+    static async new_redecorRoom(callbackFn) {
+        App.closeAllDisplays();
+        App.toggleGameplayControls(false);
+        App.definitions.achievements.redecor_x_times.advance();
+        App.pet.stats.current_expression += 1;
+
+        const otherPet = new Pet(
+            new PetDefinition({
+                sprite: "resources/img/character/chara_290b.png",
+            }),
+        );
+
+        const main = new TimelineDirector(App.pet);
+        const other = new TimelineDirector(otherPet);
+        window.other = other;
+
+        main.setPosition({x: '30%'})
+        other.setPosition({x: '100%'})
+
+        await other.moveTo({x: '70%', speed: 0.02})
+        await other.bob({maxCycles: 1, landAnimation: 'idle'});
+        App.playSound('resources/sounds/cute.ogg', true);
+        other.actor.say('Hope you like', 1000);
+        await TimelineDirector.wait(1000);
+        other.actor.say('Your new room!', 2000);
+        await TimelineDirector.wait(2500);
+
+        const afterFade = async () => {
+            main.setPosition({x: 999});
+            other.actor.stopMove();
+
+            other.setPosition({x: '25%', y: '95%'});
+            other.setState('cheering');
+            App.playSound('resources/sounds/task_complete.ogg', true)
+            setTimeout(() => {
+                Prefab.fadingSmoke({
+                    x: other.actor.x,
+                    y: other.actor.y,
+                })
+            }, 10)
+            await TimelineDirector.wait(2000);
+
+            other.setPosition({x: '50%', y: '75%'});
+            other.setState('cheering');
+            App.playSound('resources/sounds/cute.ogg', true);
+            setTimeout(() => Prefab.fadingSmoke({
+                x: other.actor.x,
+                y: other.actor.y,
+            }))
+            await TimelineDirector.wait(2000);
+
+            other.setPosition({x: '75%', y: '95%'});
+            other.setState('cheering');
+            App.playSound('resources/sounds/task_complete.ogg', true)
+            setTimeout(() => Prefab.fadingSmoke({
+                x: other.actor.x,
+                y: other.actor.y,
+            }))
+            await TimelineDirector.wait(2000);
+        }
+
+        App.fadeScreen({middleFn: afterFade})
+    }
     static redecorRoom(callbackFn){
         App.toggleGameplayControls(false);
         App.definitions.achievements.redecor_x_times.advance();
@@ -5276,6 +5341,7 @@ class Activities {
             App.pet.triggerScriptedState('idle', 3000, null, true, () => {
                 otherPet.stopScriptedState();
                 task_redecor();
+                App.playSound('resources/sounds/task_complete.ogg', true);
             })
         }
 
@@ -5288,6 +5354,7 @@ class Activities {
 
             Activities.task_foam(
             () => {
+                App.playSound('resources/sounds/task_complete_02.ogg', true);
                 App.setScene(App.currentScene, true);
                 App.pet.x = 10;
             },
@@ -5297,6 +5364,7 @@ class Activities {
 
             otherPet.triggerScriptedState('idle', App.INF);
             App.pet.triggerScriptedState('idle', App.INF, null, true, () => {
+                App.playSound('resources/sounds/cute.ogg', true);
                 otherPet.stopScriptedState();
                 task_otherPetMoveOut();
             });
